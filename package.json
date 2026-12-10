@@ -1,0 +1,12 @@
+{
+  "name": "poc-demo",
+  "version": "1.0.0",
+  "description": "Basic login demo with a welcome page",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
