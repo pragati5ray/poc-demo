@@ -1,0 +1,33 @@
+name: QA Changes by OpenHands
+ 
+on:
+  pull_request:
+    types:
+      - labeled
+ 
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+ 
+jobs:
+  qa-changes:
+    if: github.event.label.name == 'qa-ready'
+ 
+    concurrency:
+      group: qa-changes-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+ 
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+ 
+    steps:
+      - name: Run QA Changes
+        uses: OpenHands/extensions/plugins/qa-changes@main
+        with:
+          llm-model: anthropic/claude-sonnet-4-5-20250929
+          max-budget: '10.0'
+          timeout-minutes: '30'
+          max-iterations: '500'
+          llm-api-key: ${{ secrets.LLM_API_KEY }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
