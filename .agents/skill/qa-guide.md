@@ -9,22 +9,24 @@ triggers:
  
 ## Environment Setup
  
-- Install dependencies using npm install.
-- Build using npm run build.
-- Start the development server using npm run dev.
-- The application runs on port 3000.
+- Install dependencies using npm install (the app has no runtime dependencies).
+- There is no build step.
+- Start the server using npm start.
+- The application runs on port 3000 (http://localhost:3000).
+- Run the automated tests using npm test.
  
 ## Key Test Scenarios
  
-- Verify the homepage loads.
-- Verify navigation links work.
-- Verify forms accept valid inputs.
-- Verify invalid inputs display appropriate errors.
-- Verify API endpoints return expected responses.
+- Verify the login page loads at / and shows username and password fields.
+- Log in with demo / demo and verify the browser lands on /welcome showing "Welcome, demo!".
+- Log in with wrong credentials and verify "Invalid username or password." is shown on /login.
+- Open /welcome without logging in and verify it redirects to /login.
+- Click "Log out" on /welcome and verify it returns to /login and /welcome is no longer accessible.
+- Verify page text and styling (e.g. font colour) render as expected on both pages.
  
 ## Authentication
  
-- Use dedicated test accounts.
+- The only valid test account is username demo, password demo.
 - Never use production credentials.
  
 ## Known Limitations
