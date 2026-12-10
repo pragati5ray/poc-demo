@@ -1,4 +1,4 @@
-body { font-family: system-ui, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+body { font-family: system-ui, sans-serif; color: #1e3a8a; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
 .card { background: #fff; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.15); width: 320px; }
 h1 { margin-top: 0; }
 label { display: block; margin: 1rem 0 .25rem; }
