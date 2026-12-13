@@ -17,7 +17,6 @@ The response reveals no report name, client name, period, status or owner.
 A forbidden report and a non-existent report return the same status code and message.
 The check runs on the server for every route to the report (page, API, download), before any report data is returned.
 User 1 can still open a Client A report that her role permits.
-User can open a report if role permits.
 The denied attempt is logged with user, time and requested link.
 Questions for the BA
 What roles exist, and what permissions does each role have?
