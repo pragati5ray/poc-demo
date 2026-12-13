@@ -1,33 +1,110 @@
-name: QA Changes by OpenHands
- 
+name: Story exploration
+
 on:
   pull_request:
-    types:
-      - labeled
- 
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+
 permissions:
   contents: read
   pull-requests: write
-  issues: write
- 
+
 jobs:
-  qa-changes:
-    if: github.event.label.name == 'qa-ready'
- 
-    concurrency:
-      group: qa-changes-${{ github.event.pull_request.number }}
-      cancel-in-progress: true
- 
+  execute-cases:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
- 
+    timeout-minutes: 45
+    concurrency:
+      group: story-exploration-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     steps:
-      - name: Run QA Changes
-        uses: OpenHands/extensions/plugins/qa-changes@main
+      - name: Require a trusted PR ready for exploration
+        id: preflight
+        env:
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          QA_PASSED: ${{ contains(github.event.pull_request.labels.*.name, 'qa-passed') }}
+          READY: ${{ contains(github.event.pull_request.labels.*.name, 'ready-for-explore') }}
+        run: |
+          if [ "$SAME_REPO" != true ] || [ "$QA_PASSED" != true ] || [ "$READY" != true ]; then
+            echo "::error::Exploration requires a same-repository PR with qa-passed and ready-for-explore."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
         with:
-          llm-model: anthropic/claude-sonnet-4-5-20250929
-          max-budget: '10.0'
-          timeout-minutes: '30'
-          max-iterations: '500'
-          llm-api-key: ${{ secrets.LLM_API_KEY }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+      - name: Install agent runtime prerequisite
+        run: sudo apt-get update && sudo apt-get install -y tmux
+      - name: Execute every listed case
+        id: cases
+        env:
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+        run: |
+          npm ci
+          cp .github/scripts/story-cases.js "$RUNNER_TEMP/story-cases.js"
+          node .github/scripts/story-cases.js run "$GITHUB_WORKSPACE" "$RUNNER_TEMP/story-results" "$BASE_BRANCH"
+          mkdir -p test-results
+          cp -R "$RUNNER_TEMP/story-results/." test-results/
+      - name: Explore the application
+        id: explore
+        if: steps.cases.outcome == 'success'
+        env:
+          STAGE: explore
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          LLM_MODEL: anthropic/claude-sonnet-4-5-20250929
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: timeout 600s uv run --no-project --with openhands-sdk --with openhands-tools python .github/scripts/openhands-stage.py
+      - name: Prepare consolidated report
+        id: report
+        if: always() && steps.preflight.outcome == 'success' && steps.cases.outcome == 'success'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          EXPLORE_STATUS: ${{ steps.explore.outcome }}
+        run: |
+          if [ -d test-results/evidence ]; then
+            cp -R test-results/evidence "$RUNNER_TEMP/story-results/evidence"
+          fi
+          node "$RUNNER_TEMP/story-cases.js" report "$GITHUB_WORKSPACE" "$RUNNER_TEMP/story-results" "$HEAD_SHA"
+      - name: Upload case results and evidence
+        if: always() && steps.preflight.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: story-test-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/story-results/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Post report to PR
+        if: always() && steps.preflight.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPORT_STATUS: ${{ steps.report.outcome }}
+          EXPLORE_STATUS: ${{ steps.explore.outcome }}
+        run: |
+          report="$RUNNER_TEMP/story-results/report.md"
+          {
+            echo "## Story test and exploration results"
+            echo
+            echo "Commit: \`$HEAD_SHA\`"
+            echo "Report: **$REPORT_STATUS**; exploratory agent: **$EXPLORE_STATUS**."
+            echo
+            if [ -f "$report" ] && [ "$(wc -c < "$report")" -lt 50000 ]; then
+              cat "$report"
+            elif [ -f "$report" ]; then
+              echo "The report is too large for a PR comment; download the full report and logs from the workflow run."
+            else
+              echo "Blocked: the report could not be generated. See the workflow logs."
+            fi
+            echo
+            echo "[Download case logs and evidence from this workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          } > "$RUNNER_TEMP/story-comment.md"
+          gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/story-comment.md"

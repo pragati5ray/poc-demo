@@ -1,0 +1,19 @@
+name: gates
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+
+permissions: {}
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require human QA and exploration sign-off
+        if: >-
+          !contains(github.event.pull_request.labels.*.name, 'qa-passed') ||
+          !contains(github.event.pull_request.labels.*.name, 'explore-passed')
+        run: |
+          echo "::error::Both qa-passed and explore-passed are required."
+          exit 1

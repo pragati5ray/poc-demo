@@ -1,0 +1,79 @@
+name: OpenHands story and development
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  stage:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.label.name == 'qa-review' ||
+      (github.event.label.name == 'ready-for-dev' &&
+      contains(github.event.pull_request.labels.*.name, 'qa-passed')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: openhands-stage-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: astral-sh/setup-uv@v6
+      - name: Install agent runtime prerequisite
+        run: sudo apt-get update && sudo apt-get install -y tmux
+      - name: Fetch PR context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr view "$PR_NUMBER" --json title,body,comments,reviews > .openhands-context.md
+      - name: Run OpenHands
+        env:
+          STAGE: ${{ github.event.label.name == 'qa-review' && 'qa-review' || 'develop' }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+          LLM_MODEL: anthropic/claude-sonnet-4-5-20250929
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: uv run --no-project --with openhands-sdk --with openhands-tools python .github/scripts/openhands-stage.py
+      - name: Publish report and changes
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMATION_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+          LABEL: ${{ github.event.label.name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "::error::AUTOMATION_TOKEN is required"; exit 1; }
+          test -s .openhands-report.md || { echo "::error::OpenHands did not create its report"; exit 1; }
+          gh pr comment "$PR_NUMBER" --body-file .openhands-report.md
+          rm -f .openhands-report.md .openhands-context.md
+          if [ "$LABEL" = qa-review ]; then
+            git add -- test-cases/
+          else
+            git add -A
+          fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "openhands[bot]"
+          git config user.email "openhands[bot]@users.noreply.github.com"
+          git commit -m "OpenHands: $LABEL"
+          current_sha="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .head.sha)"
+          test "$current_sha" = "$EXPECTED_SHA" || { echo "::error::PR head changed; rerun the stage"; exit 1; }
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" push origin "HEAD:refs/heads/$HEAD_BRANCH"

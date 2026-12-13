@@ -1,0 +1,37 @@
+name: Advance to exploration
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  advance:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label matching current PR
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMATION_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "::error::AUTOMATION_TOKEN is required"; exit 1; }
+          message="$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA" --jq .commit.message)"
+          [ "$message" = "OpenHands: ready-for-dev" ] || exit 0
+          prs="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" \
+            --jq ".[] | select(.head.sha == \"$HEAD_SHA\" and .head.repo.full_name == \"$GITHUB_REPOSITORY\") | select(any(.labels[]; .name == \"ready-for-dev\")) | select(any(.labels[]; .name == \"qa-passed\")) | select(all(.labels[]; .name != \"ready-for-explore\" and .name != \"explore-passed\")) | .number")"
+          while IFS= read -r pr; do
+            [ -n "$pr" ] || continue
+            current_sha="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .head.sha)"
+            [ "$current_sha" = "$HEAD_SHA" ] || continue
+            gh pr edit "$pr" --add-label ready-for-explore
+          done <<< "$prs"
