@@ -1,5 +1,5 @@
 ---
-name: develop
+name: coding
 description: Implement an approved PR story and focused unit tests using its reviewed test cases.
 ---
 

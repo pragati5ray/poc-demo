@@ -1,5 +1,5 @@
 ---
-name: explore
+name: exploratory
 description: Exploratorily test a PR by running the app and reporting evidence for a human reviewer.
 ---
 
@@ -21,4 +21,4 @@ negative and edge scenarios. Use only demo data. Write
 Set status to `fail` or `blocked` when appropriate; never invent evidence.
 Report missing capabilities and unresolved issues as blocked. Do not modify the
 scripted results, approve the PR, or change labels. A human must review the
-combined report before adding `explore-passed`.
+combined report before adding `exploratory-passed`.
