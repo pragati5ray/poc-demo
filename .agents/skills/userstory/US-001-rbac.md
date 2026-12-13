@@ -27,3 +27,4 @@ What should happen for unauthenticated and unauthorized requests?
 What should existing demo users be able to access?
 Are there audit, session, or role-change requirements?
 Are sample clients (A and B), one report for each, and User 1's assignment to Client A in scope for this demo?
+Are sample clients (A and B), one report for each, and User 1's assignment to Client A in scope for this demo?
