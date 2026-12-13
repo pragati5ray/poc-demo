@@ -47,7 +47,7 @@ jobs:
           STAGE: ${{ github.event.label.name == 'qa-review' && 'qa-review' || 'develop' }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
-          LLM_MODEL: openhands/claude-sonnet-4-5-20250929
+          LLM_MODEL: gemini/gemini-3.8-flash
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
         run: uv run --no-project --with openhands-sdk --with openhands-tools python .github/scripts/openhands-stage.py
       - name: Publish report and changes
