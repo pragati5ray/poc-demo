@@ -14,11 +14,11 @@ prompts = {
         f"origin/{base_branch}. Write test cases and a PR report as the skill directs."
     ),
     "develop": (
-        "Use the develop skill. Implement the approved story changed in this PR "
+        "Use the coding skill. Implement the approved story changed in this PR "
         f"against origin/{base_branch}, using its reviewed test cases."
     ),
     "explore": (
-        "Use the explore skill. Run the application and perform additional "
+        "Use the exploratory skill. Run the application and perform additional "
         "exploratory testing after reading test-results/cases.md. Write "
         "test-results/exploration.json as specified by the skill."
     ),
