@@ -134,7 +134,8 @@ manifest also cannot guarantee coverage of every conceivable scenario.
 - Merge these workflows into `main` before piloting. Create the labels
   `ba-review`, `qa-review`, `qa-passed`, `ready-for-dev`,
   `ready-for-explore`, and `explore-passed` in GitHub.
-- Add the Actions secret `LLM_API_KEY` for the configured Anthropic model.
+- Add the Actions secret `LLM_API_KEY` using an OpenHands LLM API key, not an
+  OpenHands Cloud API key. The workflows use the OpenHands provider.
   Add `AUTOMATION_TOKEN` for a dedicated GitHub identity with repository
   contents and pull-request read/write, and issues read/write access. It must
   be allowed to push to the PR branch and add labels. A GitHub App installation

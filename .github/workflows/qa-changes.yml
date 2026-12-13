@@ -58,7 +58,7 @@ jobs:
           STAGE: explore
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
-          LLM_MODEL: anthropic/claude-sonnet-4-5-20250929
+          LLM_MODEL: openhands/claude-sonnet-4-5-20250929
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
         run: timeout 600s uv run --no-project --with openhands-sdk --with openhands-tools python .github/scripts/openhands-stage.py
       - name: Prepare consolidated report
