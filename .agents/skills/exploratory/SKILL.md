@@ -1,6 +1,7 @@
+.agents/skills/exploratory/SKILL.md
 ---
 name: exploratory
-description: Exploratorily test a PR by running the app and reporting evidence for a human reviewer.
+description: Run the application and test it beyond the unit tests against the user story. Use after unit tests pass, to report bugs with steps to reproduce, without editing repository files.
 ---
 
 After the scripted cases have run, read their report in `test-results/cases.md`

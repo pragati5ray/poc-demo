@@ -1,6 +1,7 @@
+.agents/skills/qa-review/SKILL.md
 ---
 name: qa-review
-description: Review an approved PR story and prepare traceable positive, negative, and edge test cases without implementing it.
+description: Review a user story before coding. Use to write positive, negative and edge test cases and to find requirement gaps, without editing repository files.
 ---
 
 Read the story changed in the PR and its acceptance criteria. For each story,

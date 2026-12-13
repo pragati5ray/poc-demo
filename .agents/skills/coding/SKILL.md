@@ -1,6 +1,7 @@
+.agents/skills/coding/SKILL.md
 ---
 name: coding
-description: Implement an approved PR story and focused unit tests using its reviewed test cases.
+description: Implement an approved user story and add unit tests for its acceptance criteria. Use only after QA gaps are resolved.
 ---
 
 Read the approved story, JSON test-case manifest, and PR feedback. Implement
