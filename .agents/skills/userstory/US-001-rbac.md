@@ -1,29 +1,32 @@
-US-001: Role-based access control
+# US-001: Role-Based Access Control (Demo)
 
-Status: Draft - not approved for implementation.
+Status: Approved for implementation
 
-As a user of the login demo, I want access to be governed by my role, so that I can use only the functionality I am authorized to access.
+As a logged-in user, I want report access to be restricted by my client role so that I can view my own client's report and see "Access denied" for other clients' reports.
 
-Scenario
+## Demo Users & Sample Data (In-Memory)
+- **User 1 (`user1` / `user1`):** Role `client-a` (can access **Client A** reports only).
+- **Demo Admin (`demo` / `demo`):** Role `admin` (can access all reports).
+- **Sample Reports:**
+  - `report-a`: **Client A Q1 Report** (Owner: Alice, Status: Final, Summary: "Client A revenue grew 12% in Q1.")
+  - `report-b`: **Client B Q1 Report** (Owner: Bob, Status: Confidential, Summary: "Client B merger plan.")
 
-User 1 works on Client A. User 1 types the link for a Client B report. The system checks her permissions, sees she has no Client B access, and says "denied" without revealing anything about that report.
+## Frontend UI Requirements (`public/`)
+- After login, show the logged-in username and role on the dashboard.
+- Provide two clickable buttons/links in the UI (plus support direct URL query `?report=report-a` or `?report=report-b`):
+  1. **Open Client A Report (`report-a`)**
+  2. **Open Client B Report (`report-b`)**
+- When `user1` clicks **Open Client A Report**, display the report title, owner, status, and summary on the page.
+- When `user1` clicks **Open Client B Report** (or opens an invalid ID like `report-x`), display a clear `"Access denied"` message on the page with **zero** report details shown.
 
-Acceptance criteria
+## Backend & Security Requirements (`server.js`)
+- Protect `GET /api/reports/:id` and `GET /api/reports/:id/download` on the server before returning any data.
+- Both a forbidden report (`report-b` for `user1`) and a non-existent report (`report-x`) must return the **exact same** HTTP `404` status and JSON `{ "error": "Access denied" }`.
+- Unauthenticated requests must return HTTP `401` (or show the login form on the frontend).
+- Log every denied attempt on the server console with timestamp, username, and requested path.
 
-Proposed, pending BA approval. Do not treat this draft as an implementation specification.
-
-Given User 1 has access to Client A only, when she opens a Client B report link, she sees "Access denied" and no report content.
-The response reveals no report name, client name, period, status or owner.
-A forbidden report and a non-existent report return the same status code and message.
-The check runs on the server for every route to the report (page, API, download), before any report data is returned.
-User 1 can still open a Client A report that her role permits.
-User can open a report if role permits.
-The denied attempt is logged with user, time and requested link.
-Questions for the BA
-What roles exist, and what permissions does each role have?
-Which pages, endpoints, and operations require authorization?
-How are roles assigned, stored, and changed for this demo?
-What should happen for unauthenticated and unauthorized requests?
-What should existing demo users be able to access?
-Are there audit, session, or role-change requirements?
-Are sample clients (A and B), one report for each, and User 1's assignment to Client A in scope for this demo?
+## Acceptance Criteria
+1. Logging in as `user1` / `user1` and opening **Client A Report** displays the Client A report content in the browser.
+2. Logging in as `user1` / `user1` and opening **Client B Report** displays `"Access denied"` in the browser without leaking report name, client name, owner, or status.
+3. Requesting `report-b` and `report-x` as `user1` return the exact same `404` status and `"Access denied"` response.
+4. Denied access attempts are logged with user, timestamp, and requested link.
