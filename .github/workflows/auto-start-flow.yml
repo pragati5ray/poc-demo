@@ -1,0 +1,85 @@
+name: Auto-Start Flow on New Issue or PR
+
+on:
+  issues:
+    types: [opened]
+  pull_request:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  auto-start:
+    # Prevent loop if a workflow itself opened the PR
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Initialize PR and apply starting label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const startLabel = 'qa-review';
+
+            // 1. New Pull Request created directly
+            if (context.eventName === 'pull_request') {
+              const pr = context.payload.pull_request;
+              const labels = (pr.labels || []).map(l => l.name);
+
+              if (labels.length === 0) {
+                await github.rest.issues.addLabels({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: pr.number,
+                  labels: [startLabel]
+                });
+              }
+              return;
+            }
+
+            // 2. New Issue created -> Create branch, open PR, and label it
+            if (context.eventName === 'issues') {
+              const issue = context.payload.issue;
+              const branchName = `issue-${issue.number}`;
+              const defaultBranch = context.payload.repository.default_branch;
+
+              const { data: refData } = await github.rest.git.getRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: `heads/${defaultBranch}`
+              });
+
+              await github.rest.git.createRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: `refs/heads/${branchName}`,
+                sha: refData.object.sha
+              });
+
+              await github.rest.repos.createOrUpdateFileContents({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                path: `.issues/issue-${issue.number}.md`,
+                message: `chore: initialize workflow for issue #${issue.number}`,
+                content: Buffer.from(`# ${issue.title}\n\nCloses #${issue.number}\n\n${issue.body || ''}`).toString('base64'),
+                branch: branchName
+              });
+
+              const { data: pr } = await github.rest.pulls.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: `[Issue #${issue.number}] ${issue.title}`,
+                head: branchName,
+                base: defaultBranch,
+                body: `Closes #${issue.number}\n\n${issue.body || ''}`
+              });
+
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                labels: [startLabel]
+              });
+            }
