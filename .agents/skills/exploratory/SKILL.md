@@ -1,44 +1,43 @@
 name: exploratory
-description: Run the live application at http://localhost:3000 and perform browser-based exploratory testing against the user story and test cases after unit tests pass (ready-for-explore).
+description: Run unit tests, verify application stability, and perform UI/UX exploratory checks at http://localhost:3000 without modifying repository files (ready-for-explore).
 
 
-Skill: Exploratory Testing & UI Verification
+Skill: Unit Test Verification, Stability & UI Exploratory Testing
 
 
 Purpose
 
-Start the live demo application (http://localhost:3000), verify all acceptance criteria and test cases in a real browser/HTTP environment, explore additional negative and edge scenarios beyond unit tests, capture UI screenshots, and post exploratory findings on the Pull Request.
+Verify that automated unit tests pass, confirm the live application boots and runs stably on http://localhost:3000, perform UI layout and unscripted edge-case checks, post findings as a PR comment without modifying repository files, and remove ready-for-explore.
 
 Trigger & Prerequisites
 
 • Trigger Label: ready-for-explore
-• Prerequisites Check: Verify that npm test passes and that the user story (userstory/US-XXX.md) and test cases (test-cases/US-XXX.md) exist on the PR branch.
+• Prerequisites Check: Verify that the user story (userstory/<story-id>.md, .agents/skills/userstory/<story-id>.md, or the PR description) and test-cases/<story-id>.md exist on the PR branch.
 
 Step-by-Step Execution Instructions
 
 
-Step 1: Start the Application & Review Context
+Step 1: Run Unit Tests & Start Live Application
 
-1. Read AGENTS.md, the approved user story (userstory/US-XXX.md), and the test suite (test-cases/US-XXX.md).
-2. Run npm test to confirm baseline unit and RBAC tests pass.
-3. Start the server in the background (npm start) and verify http://localhost:3000 is reachable.
+1. Read AGENTS.md, the approved user story, and test-cases/<story-id>.md for context.
+2. Run npm test and record the unit and RBAC test results.
+3. Start the server (npm start at http://localhost:3000) in the background and verify it responds cleanly without crashes or startup errors.
 
-Step 2: Execute Exploratory Browser & API Checks
+Step 2: Perform Stability & UI Exploratory Checks
 
-1. Test all positive, negative, and edge scenarios listed in test-cases/US-XXX.md against the running app (http://localhost:3000) using demo accounts only (demo / demo and user1 / user1).
-2. Perform unscripted exploratory checks around the changed behavior:
+1. Verify core UI rendering, layout, navigation, and changed user-story elements in a real browser/HTTP check using demo accounts only (demo / demo and user1 / user1).
+2. Probe unscripted edge scenarios beyond test-cases/<story-id>.md:
 	• Direct URL navigation without logging in (verify redirect to /login or HTTP 401)
 	• Unauthorized role actions (verify user1 receives "Access denied" / HTTP 403 for restricted resources)
-	• Page refresh, back-button behavior, invalid inputs, and logout/sign-out session cleanup
-3. Capture clear UI screenshots of key screens and verification states in qa-reports/pr-<PR_NUMBER>/screenshots/ (if headless browser/Playwright is available; otherwise capture exact HTTP response headers/bodies and note environment limits explicitly).
+	• Page refresh, browser back-button behavior, invalid inputs, and session cleanup after logout/sign-out
+3. Do not execute the full scripted test-cases/<story-id>.md matrix here (formal test execution and screenshot archiving belong strictly to explore-passed).
 
-Step 3: Document Findings & Post PR Comment
+Step 3: Clean Up, Post PR Comment & Update Label
 
 1. Stop the background npm start server cleanly.
-2. Save exploratory observations and any captured screenshots under qa-reports/pr-<PR_NUMBER>/ (do not modify application source files in server.js, public/, or test-cases/).
-3. Commit any captured evidence in qa-reports/pr-<PR_NUMBER>/ to the PR branch and push.
-4. Post a structured Exploratory Testing Report comment on the Pull Request containing:
+2. Do not commit or push any files to the repository (do not create files in qa-reports/ or modify server.js, public/, or test-cases/).
+3. Post a structured Exploratory & Stability Report comment on the Pull Request containing:
 	• Overall Verdict: PASS, FAIL (with reproduction steps for any bug found), or BLOCKED
-	• Scenarios Explored (action, actual result, and screenshot/output evidence)
-	• Regression Status for existing login and RBAC flows
-5. Do not approve the PR or add explore-passed yourself—a human reviewer will review your findings and apply explore-passed (keeping qa-passed attached) to trigger the final QA Test Report.
+	• Unit Test Results (npm test): Summary of pass/fail output
+	• App Stability & UI Checks: Observations across login, navigation, role access, and edge scenarios
+4. Remove the ready-for-explore label when finished. Do not add explore-passed or merge the PR (leave explore-passed for human review).
