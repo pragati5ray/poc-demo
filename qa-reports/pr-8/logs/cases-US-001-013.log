@@ -1,0 +1,3 @@
+2026-12-15T00:41:26.063Z DENIED user=user1 path=/api/reports/report-b
+denial log: 2026-12-15T00:41:26.063Z DENIED user=user1 path=/api/reports/report-b
+PASS US-001-013 denied API attempt is logged

@@ -1,0 +1,3 @@
+GET /api/reports/report-a -> 200
+denial log lines: 0
+PASS US-001-005 successful read is not logged as a denial

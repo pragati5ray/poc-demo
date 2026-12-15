@@ -1,0 +1,9 @@
+2026-12-15T00:41:25.411Z DENIED user=user1 path=/welcome?report=report-b
+GET /welcome?report=report-b -> 200
+contains Access denied: true
+leaks "Client B Q1 Report": false
+leaks "Bob": false
+leaks "Confidential": false
+leaks "merger plan": false
+leaks "Client B": false
+PASS US-001-007 user1 sees Access denied for report-b in the UI

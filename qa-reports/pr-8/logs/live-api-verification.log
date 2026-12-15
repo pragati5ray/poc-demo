@@ -1,0 +1,92 @@
+
+===== LIVE-01 login as user1 =====
+--- REQUEST: POST /login (username=user1 password=user1)
+HTTP/1.1 302 Found
+Location: /welcome
+Set-Cookie: sid=ab8d92420162fb29ac8ef6d35055413f0a1bff4ee82d5025; HttpOnly; Path=/; SameSite=Lax
+Date: Tue, 15 Dec 2026 00:41:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+
+===== LIVE-02 dashboard as user1 =====
+--- REQUEST: GET /welcome
+11:    <h1>Welcome, user1!</h1>
+12:    <p class="role">Role: <strong>client-a</strong></p>
+14:  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+15:  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+
+===== LIVE-03 UI report-a as user1 =====
+--- REQUEST: GET /welcome?report=report-a
+18:  <h2>Client A Q1 Report</h2>
+20:    <dt>Owner</dt><dd>Alice</dd>
+21:    <dt>Status</dt><dd>Final</dd>
+23:  <p>Client A revenue grew 12% in Q1.</p>
+
+===== LIVE-04 UI report-b as user1 (AC-2) =====
+--- REQUEST: GET /welcome?report=report-b
+13:    <p class="error" role="alert">Access denied</p>
+
+===== LIVE-05 UI report-x as user1 =====
+--- REQUEST: GET /welcome?report=report-x
+13:    <p class="error" role="alert">Access denied</p>
+
+===== LIVE-06 API report-b vs report-x as user1 (AC-3) =====
+--- REQUEST: GET /api/reports/report-b
+HTTP/1.1 404 Not Found
+{"error":"Access denied"}--- REQUEST: GET /api/reports/report-x
+HTTP/1.1 404 Not Found
+{"error":"Access denied"}
+===== LIVE-07 API report-a as user1 =====
+--- REQUEST: GET /api/reports/report-a
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 00:41:35 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"id":"report-a","title":"Client A Q1 Report","owner":"Alice","status":"Final","summary":"Client A revenue grew 12% in Q1.","client":"client-a"}
+===== LIVE-08 unauthenticated API + download (AC-3 401) =====
+--- REQUEST: GET /api/reports/report-a (no cookie)
+HTTP/1.1 401 Unauthorized
+{"error":"Unauthorized"}--- REQUEST: GET /api/reports/report-a/download (no cookie)
+HTTP/1.1 401 Unauthorized
+{"error":"Unauthorized"}
+===== LIVE-09 user1 download report-b =====
+--- REQUEST: GET /api/reports/report-b/download
+HTTP/1.1 404 Not Found
+{"error":"Access denied"}
+===== LIVE-10 edge IDs as user1 =====
+--- REQUEST: GET /api/reports/
+HTTP/1.1 404 Not Found
+{"error":"Access denied"}--- REQUEST: GET /api/reports/REPORT-A
+HTTP/1.1 404 Not Found
+{"error":"Access denied"}--- REQUEST: GET /api/reports/..%2F..%2Fetc%2Fpasswd
+HTTP/1.1 404 Not Found
+{"error":"Access denied"}
+===== LIVE-11 admin demo reads both reports =====
+--- REQUEST: GET /api/reports/report-a as demo
+HTTP/1.1 200 OK
+{"id":"report-a","title":"Client A Q1 Report","owner":"Alice","status":"Final","summary":"Client A revenue grew 12% in Q1.","client":"client-a"}--- REQUEST: GET /api/reports/report-b as demo
+HTTP/1.1 200 OK
+{"id":"report-b","title":"Client B Q1 Report","owner":"Bob","status":"Confidential","summary":"Client B merger plan.","client":"client-b"}--- REQUEST: GET /api/reports/report-b/download as demo (headers)
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Disposition: attachment; filename="report-b.json"
+Date: Tue, 15 Dec 2026 00:41:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+===== LIVE-12 logout invalidates session =====
+--- REQUEST: GET /logout then reuse old cookie
+HTTP/1.1 401 Unauthorized
+{"error":"Unauthorized"}
+===== LIVE-13 wrong password rejected =====
+--- REQUEST: POST /login username=user1 password=wrong
+HTTP/1.1 302 Found
+Location: /login?error=1
+Date: Tue, 15 Dec 2026 00:41:36 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5

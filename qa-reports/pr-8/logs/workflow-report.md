@@ -1,0 +1,90 @@
+# Scripted case results
+
+- US-001-001: PASS (positive) - user1 login shows username and role on the dashboard
+  - Criterion: AC-1
+  - Expected: Username user1 and role client-a are shown
+  - Evidence: logs/US-001-001.log
+- US-001-002: PASS (positive) - user1 opens report-a in the UI
+  - Criterion: AC-1
+  - Expected: Title, owner Alice, status Final, and summary are shown
+  - Evidence: logs/US-001-002.log
+- US-001-003: PASS (positive) - admin reads report-a through the API
+  - Criterion: AC-1
+  - Expected: 200 with Client A report details
+  - Evidence: logs/US-001-003.log
+- US-001-004: PASS (positive) - admin reads report-b through the API
+  - Criterion: AC-1
+  - Expected: 200 with Client B report details
+  - Evidence: logs/US-001-004.log
+- US-001-005: PASS (positive) - successful read is not logged as a denial
+  - Criterion: AC-4
+  - Expected: 200 response and no denial log entry
+  - Evidence: logs/US-001-005.log
+- US-001-006: PASS (positive) - dashboard shows both report links
+  - Criterion: AC-1
+  - Expected: Links to report-a and report-b are present
+  - Evidence: logs/US-001-006.log
+- US-001-007: PASS (negative) - user1 sees Access denied for report-b in the UI
+  - Criterion: AC-2
+  - Expected: "Access denied" is shown and no report details are present
+  - Evidence: logs/US-001-007.log
+- US-001-008: PASS (negative) - user1 API read of report-b returns 404 Access denied
+  - Criterion: AC-3
+  - Expected: 404 with {"error":"Access denied"}
+  - Evidence: logs/US-001-008.log
+- US-001-009: PASS (negative) - forbidden and missing reports are indistinguishable
+  - Criterion: AC-3
+  - Expected: Identical 404 status and identical JSON body
+  - Evidence: logs/US-001-009.log
+- US-001-010: PASS (negative) - unauthenticated API read returns 401
+  - Criterion: AC-3
+  - Expected: 401 with no report data
+  - Evidence: logs/US-001-010.log
+- US-001-011: PASS (negative) - unauthenticated download returns 401
+  - Criterion: AC-3
+  - Expected: 401 with no report data
+  - Evidence: logs/US-001-011.log
+- US-001-012: PASS (negative) - user1 download of report-b returns 404 Access denied
+  - Criterion: AC-3
+  - Expected: 404 with {"error":"Access denied"}
+  - Evidence: logs/US-001-012.log
+- US-001-013: PASS (negative) - denied API attempt is logged
+  - Criterion: AC-4
+  - Expected: Log entry with timestamp, user1, and the requested path
+  - Evidence: logs/US-001-013.log
+- US-001-014: PASS (negative) - user1 with a wrong password is rejected
+  - Criterion: AC-1
+  - Expected: Redirect to /login?error=1 and no session cookie
+  - Evidence: logs/US-001-014.log
+- US-001-015: PASS (edge) - invalid report ID in the UI shows Access denied
+  - Criterion: AC-2
+  - Expected: "Access denied" is shown and no report details are present
+  - Evidence: logs/US-001-015.log
+- US-001-016: PASS (edge) - empty report ID is denied without a server error
+  - Criterion: AC-3
+  - Expected: 404 Access denied, no 5xx, and no report data
+  - Evidence: logs/US-001-016.log
+- US-001-017: PASS (edge) - report IDs are case sensitive
+  - Criterion: AC-3
+  - Expected: 404 Access denied
+  - Evidence: logs/US-001-017.log
+- US-001-018: PASS (edge) - encoded traversal ID is denied
+  - Criterion: AC-3
+  - Expected: 404 Access denied and no file content
+  - Evidence: logs/US-001-018.log
+- US-001-019: PASS (edge) - logged-out session is rejected
+  - Criterion: AC-3
+  - Expected: 401
+  - Evidence: logs/US-001-019.log
+- US-001-020: PASS (edge) - direct URL to report-a renders the report
+  - Criterion: AC-1
+  - Expected: Client A report details are rendered
+  - Evidence: logs/US-001-020.log
+- US-001-021: PASS (edge) - each denied request produces one log entry
+  - Criterion: AC-4
+  - Expected: Two denial log entries, one per request
+  - Evidence: logs/US-001-021.log
+- US-001-022: PASS (edge) - role differences between user1 and admin
+  - Criterion: AC-3
+  - Expected: user1 receives 404 and demo receives 200
+  - Evidence: logs/US-001-022.log

@@ -1,0 +1,4 @@
+POST /login -> 302 /welcome cookie: true
+GET /welcome -> 200
+shows username: true shows role: true
+PASS US-001-001 user1 login shows username and role

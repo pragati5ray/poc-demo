@@ -1,0 +1,3 @@
+2026-12-15T00:41:25.769Z DENIED user=anonymous path=/api/reports/report-a
+GET /api/reports/report-a without session -> 401 {"error":"Unauthorized"}
+PASS US-001-010 unauthenticated API read returns 401

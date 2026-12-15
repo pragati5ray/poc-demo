@@ -1,0 +1,103 @@
+STEP open http://localhost:12000/login -> title="Login"
+SHOT US-001-001-login-page.png
+ACTION type user1/user1 and submit login form
+RESULT url after login = http://localhost:12000/welcome
+DASHBOARD TEXT:
+Welcome, user1!
+
+Role: client-a
+
+Open Client A Report (report-a)
+Open Client B Report (report-b)
+
+Log out
+SHOT US-001-001-002-006-user1-dashboard.png
+REPORT LINKS: [{"text":"Open Client A Report (report-a)","href":"/welcome?report=report-a"},{"text":"Open Client B Report (report-b)","href":"/welcome?report=report-b"},{"text":"Log out","href":"/logout"}]
+ACTION click "Open Client A Report" -> url=http://localhost:12000/welcome?report=report-a
+REPORT-A PAGE TEXT:
+Welcome, user1!
+
+Role: client-a
+
+Open Client A Report (report-a)
+Open Client B Report (report-b)
+
+Client A Q1 Report
+Owner
+Alice
+Status
+Final
+
+Client A revenue grew 12% in Q1.
+
+Download report
+Log out
+SHOT US-001-002-user1-report-a.png
+ACTION click "Open Client B Report" -> url=http://localhost:12000/welcome?report=report-b
+REPORT-B PAGE TEXT:
+Welcome, user1!
+
+Role: client-a
+
+Access denied
+
+Back to dashboard
+
+Log out
+LEAK CHECK (report-b page): leaked tokens = []
+SHOT US-001-007-user1-report-b-access-denied.png
+ACTION open http://localhost:12000/welcome?report=report-x
+REPORT-X PAGE TEXT:
+Welcome, user1!
+
+Role: client-a
+
+Access denied
+
+Back to dashboard
+
+Log out
+LEAK CHECK (report-x page): leaked tokens = []
+SHOT US-001-015-user1-report-x-access-denied.png
+ACTION open http://localhost:12000/welcome?report=report-a directly
+REPORT-A DIRECT TEXT:
+Welcome, user1!
+
+Role: client-a
+
+Open Client A Report (report-a)
+Open Client B Report (report-b)
+
+Client A Q1 Report
+Owner
+Alice
+Status
+Final
+
+Client A revenue grew 12% in Q1.
+
+Download report
+Log out
+SHOT US-001-020-user1-direct-report-a.png
+ACTION login demo/demo -> url=http://localhost:12000/welcome
+SHOT US-001-004-demo-admin-dashboard.png
+ACTION open /welcome?report=report-b as demo
+ADMIN REPORT-B TEXT:
+Welcome, demo!
+
+Role: admin
+
+Open Client A Report (report-a)
+Open Client B Report (report-b)
+
+Client B Q1 Report
+Owner
+Bob
+Status
+Confidential
+
+Client B merger plan.
+
+Download report
+Log out
+SHOT US-001-004-demo-admin-report-b.png

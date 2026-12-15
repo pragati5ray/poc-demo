@@ -1,0 +1,3 @@
+2026-12-15T00:41:25.533Z DENIED user=user1 path=/api/reports/report-b
+GET /api/reports/report-b -> 404 {"error":"Access denied"}
+PASS US-001-008 user1 API read of report-b returns 404 Access denied

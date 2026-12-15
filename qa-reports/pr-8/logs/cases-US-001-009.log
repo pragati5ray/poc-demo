@@ -1,0 +1,5 @@
+2026-12-15T00:41:25.655Z DENIED user=user1 path=/api/reports/report-b
+2026-12-15T00:41:25.658Z DENIED user=user1 path=/api/reports/report-x
+report-b -> 404 {"error":"Access denied"}
+report-x -> 404 {"error":"Access denied"}
+PASS US-001-009 forbidden and missing reports are indistinguishable

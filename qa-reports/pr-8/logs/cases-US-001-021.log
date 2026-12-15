@@ -1,0 +1,6 @@
+2026-12-15T00:41:27.010Z DENIED user=user1 path=/api/reports/report-b
+2026-12-15T00:41:27.011Z DENIED user=user1 path=/api/reports/report-b
+denial log entries: 2
+log: 2026-12-15T00:41:27.010Z DENIED user=user1 path=/api/reports/report-b
+log: 2026-12-15T00:41:27.011Z DENIED user=user1 path=/api/reports/report-b
+PASS US-001-021 each denied request produces one log entry

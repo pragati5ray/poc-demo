@@ -1,0 +1,4 @@
+GET /logout -> 302 /login
+2026-12-15T00:41:26.763Z DENIED user=anonymous path=/api/reports/report-a
+reused cookie GET /api/reports/report-a -> 401 {"error":"Unauthorized"}
+PASS US-001-019 logged-out session is rejected

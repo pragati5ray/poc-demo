@@ -1,0 +1,250 @@
+{
+  "story": "US-001",
+  "cases": [
+    {
+      "id": "US-001-001",
+      "category": "positive",
+      "criterion": "AC-1",
+      "title": "user1 login shows username and role on the dashboard",
+      "steps": [
+        "Log in as user1/user1",
+        "Open /welcome"
+      ],
+      "expected": "Username user1 and role client-a are shown"
+    },
+    {
+      "id": "US-001-002",
+      "category": "positive",
+      "criterion": "AC-1",
+      "title": "user1 opens report-a in the UI",
+      "steps": [
+        "Log in as user1",
+        "Open /welcome?report=report-a"
+      ],
+      "expected": "Title, owner Alice, status Final, and summary are shown"
+    },
+    {
+      "id": "US-001-003",
+      "category": "positive",
+      "criterion": "AC-1",
+      "title": "admin reads report-a through the API",
+      "steps": [
+        "Log in as demo",
+        "GET /api/reports/report-a"
+      ],
+      "expected": "200 with Client A report details"
+    },
+    {
+      "id": "US-001-004",
+      "category": "positive",
+      "criterion": "AC-1",
+      "title": "admin reads report-b through the API",
+      "steps": [
+        "Log in as demo",
+        "GET /api/reports/report-b"
+      ],
+      "expected": "200 with Client B report details"
+    },
+    {
+      "id": "US-001-005",
+      "category": "positive",
+      "criterion": "AC-4",
+      "title": "successful read is not logged as a denial",
+      "steps": [
+        "Log in as user1",
+        "GET /api/reports/report-a",
+        "Read the server console output"
+      ],
+      "expected": "200 response and no denial log entry"
+    },
+    {
+      "id": "US-001-006",
+      "category": "positive",
+      "criterion": "AC-1",
+      "title": "dashboard shows both report links",
+      "steps": [
+        "Log in as user1",
+        "Open /welcome"
+      ],
+      "expected": "Links to report-a and report-b are present"
+    },
+    {
+      "id": "US-001-007",
+      "category": "negative",
+      "criterion": "AC-2",
+      "title": "user1 sees Access denied for report-b in the UI",
+      "steps": [
+        "Log in as user1",
+        "Open /welcome?report=report-b"
+      ],
+      "expected": "\"Access denied\" is shown and no report details are present"
+    },
+    {
+      "id": "US-001-008",
+      "category": "negative",
+      "criterion": "AC-3",
+      "title": "user1 API read of report-b returns 404 Access denied",
+      "steps": [
+        "Log in as user1",
+        "GET /api/reports/report-b"
+      ],
+      "expected": "404 with {\"error\":\"Access denied\"}"
+    },
+    {
+      "id": "US-001-009",
+      "category": "negative",
+      "criterion": "AC-3",
+      "title": "forbidden and missing reports are indistinguishable",
+      "steps": [
+        "Log in as user1",
+        "GET /api/reports/report-b",
+        "GET /api/reports/report-x",
+        "Compare status and body"
+      ],
+      "expected": "Identical 404 status and identical JSON body"
+    },
+    {
+      "id": "US-001-010",
+      "category": "negative",
+      "criterion": "AC-3",
+      "title": "unauthenticated API read returns 401",
+      "steps": [
+        "Send GET /api/reports/report-a without a session"
+      ],
+      "expected": "401 with no report data"
+    },
+    {
+      "id": "US-001-011",
+      "category": "negative",
+      "criterion": "AC-3",
+      "title": "unauthenticated download returns 401",
+      "steps": [
+        "Send GET /api/reports/report-a/download without a session"
+      ],
+      "expected": "401 with no report data"
+    },
+    {
+      "id": "US-001-012",
+      "category": "negative",
+      "criterion": "AC-3",
+      "title": "user1 download of report-b returns 404 Access denied",
+      "steps": [
+        "Log in as user1",
+        "GET /api/reports/report-b/download"
+      ],
+      "expected": "404 with {\"error\":\"Access denied\"}"
+    },
+    {
+      "id": "US-001-013",
+      "category": "negative",
+      "criterion": "AC-4",
+      "title": "denied API attempt is logged",
+      "steps": [
+        "Log in as user1",
+        "GET /api/reports/report-b",
+        "Read the server console output"
+      ],
+      "expected": "Log entry with timestamp, user1, and the requested path"
+    },
+    {
+      "id": "US-001-014",
+      "category": "negative",
+      "criterion": "AC-1",
+      "title": "user1 with a wrong password is rejected",
+      "steps": [
+        "Submit user1 with an incorrect password"
+      ],
+      "expected": "Redirect to /login?error=1 and no session cookie"
+    },
+    {
+      "id": "US-001-015",
+      "category": "edge",
+      "criterion": "AC-2",
+      "title": "invalid report ID in the UI shows Access denied",
+      "steps": [
+        "Log in as user1",
+        "Open /welcome?report=report-x"
+      ],
+      "expected": "\"Access denied\" is shown and no report details are present"
+    },
+    {
+      "id": "US-001-016",
+      "category": "edge",
+      "criterion": "AC-3",
+      "title": "empty report ID is denied without a server error",
+      "steps": [
+        "Log in as user1",
+        "GET /api/reports/"
+      ],
+      "expected": "404 Access denied, no 5xx, and no report data"
+    },
+    {
+      "id": "US-001-017",
+      "category": "edge",
+      "criterion": "AC-3",
+      "title": "report IDs are case sensitive",
+      "steps": [
+        "Log in as user1",
+        "GET /api/reports/REPORT-A"
+      ],
+      "expected": "404 Access denied"
+    },
+    {
+      "id": "US-001-018",
+      "category": "edge",
+      "criterion": "AC-3",
+      "title": "encoded traversal ID is denied",
+      "steps": [
+        "Log in as user1",
+        "GET /api/reports/..%2F..%2Fetc%2Fpasswd"
+      ],
+      "expected": "404 Access denied and no file content"
+    },
+    {
+      "id": "US-001-019",
+      "category": "edge",
+      "criterion": "AC-3",
+      "title": "logged-out session is rejected",
+      "steps": [
+        "Log in as user1",
+        "Log out",
+        "Reuse the old cookie on /api/reports/report-a"
+      ],
+      "expected": "401"
+    },
+    {
+      "id": "US-001-020",
+      "category": "edge",
+      "criterion": "AC-1",
+      "title": "direct URL to report-a renders the report",
+      "steps": [
+        "Log in as user1",
+        "Open /welcome?report=report-a directly"
+      ],
+      "expected": "Client A report details are rendered"
+    },
+    {
+      "id": "US-001-021",
+      "category": "edge",
+      "criterion": "AC-4",
+      "title": "each denied request produces one log entry",
+      "steps": [
+        "Log in as user1",
+        "GET /api/reports/report-b twice",
+        "Read the server console output"
+      ],
+      "expected": "Two denial log entries, one per request"
+    },
+    {
+      "id": "US-001-022",
+      "category": "edge",
+      "criterion": "AC-3",
+      "title": "role differences between user1 and admin",
+      "steps": [
+        "Log in as user1 and request report-b",
+        "Log in as demo and request report-b"
+      ],
+      "expected": "user1 receives 404 and demo receives 200"
+    }
+  ]
+}
