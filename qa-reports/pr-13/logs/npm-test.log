@@ -1,0 +1,40 @@
+npm notice run poc-demo@1.0.0 test
+npm notice run node --test
+▶ US-001 role-based access control
+  ✔ user1 dashboard shows username, role, and report links (62.687926ms)
+  ✔ user1 can read Client A through the UI and API (26.774628ms)
+  ✔ admin can read Client B through the API and download it (8.526569ms)
+2026-12-15T14:06:11.147Z DENIED user=user1 path=/api/reports/report-b
+2026-12-15T14:06:11.149Z DENIED user=user1 path=/api/reports/report-x
+  ✔ forbidden and missing reports are indistinguishable for user1 (8.49908ms)
+2026-12-15T14:06:11.153Z DENIED user=user1 path=/welcome?report=report-b
+2026-12-15T14:06:11.155Z DENIED user=user1 path=/welcome?report=report-x
+  ✔ denied UI requests show Access denied without report details (5.80602ms)
+2026-12-15T14:06:11.157Z DENIED user=anonymous path=/api/reports/report-a
+2026-12-15T14:06:11.159Z DENIED user=anonymous path=/api/reports/report-a/download
+  ✔ unauthenticated API and download requests return 401 (3.075899ms)
+2026-12-15T14:06:11.162Z DENIED user=user1 path=/api/reports/report-b
+2026-12-15T14:06:11.163Z DENIED user=user1 path=/api/reports/report-b
+  ✔ every denial is logged and successful reads are not (4.22517ms)
+2026-12-15T14:06:11.166Z DENIED user=user1 path=/api/reports/
+2026-12-15T14:06:11.167Z DENIED user=user1 path=/api/reports/REPORT-A
+2026-12-15T14:06:11.169Z DENIED user=user1 path=/api/reports/..%2F..%2Fetc%2Fpasswd
+  ✔ unknown, case-variant, and traversal IDs are denied (6.3003ms)
+2026-12-15T14:06:11.177Z DENIED user=anonymous path=/api/reports/report-a
+  ✔ logout invalidates the session and wrong passwords are rejected (7.268189ms)
+✔ US-001 role-based access control (138.714521ms)
+✔ login flow (72.228525ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 217.953566
+npm notice
+npm notice New patch version of npm available! 12.2.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm test exit=0

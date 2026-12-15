@@ -1,0 +1,8 @@
+PASS    TC-26 Malformed session cookie cannot reach the dashboard :: status=302 location=/login
+PASS    TC-27 Oversized session cookie is rejected without a server error :: status=302
+PASS    TC-28 Dashboard request without a Cookie header redirects to login :: status=302
+PASS    TC-29 Empty credentials are rejected :: status=302 location=/login?error=1
+PASS    TC-30 Each login issues a distinct session id :: sid1=sid=859a0a40… sid2=sid=e9b01aa3…
+PASS    TC-31 Sign-out with an unknown session id is handled :: status=302 location=/login
+
+SUMMARY total=6 pass=6 fail=0
