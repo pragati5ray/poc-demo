@@ -1,35 +1,51 @@
----
 name: qa-review
-description: Review a user story before coding. Use to write positive, negative and edge test cases and to find requirement gaps.
----
+description: Review a BA-authored user story before coding. Analyze requirements, identify gaps, impacted areas, and prerequisites, and write positive, negative, and edge test cases in Markdown without executing tests.
 
-# QA review
 
-## Steps
-1. Read the user story changed in this PR, including its scenario and acceptance criteria. Read AGENTS.md and related files for context.
-2. Analyse it: users and roles, what they may and may not do, inputs, expected results and error handling.
-3. Find gaps: anything missing, unclear, contradictory or untestable.
-4. Write positive, negative and edge test cases. Cover every acceptance criterion, including proposed ones still awaiting approval.
-5. Save the test cases to test-cases/<story-id>.json using the format in README.md.
-6. Write the report to .openhands-report.md.
+QA Review & Test Case Design
 
-## Rules
-- Only write .openhands-report.md and files under test-cases/. Do not change application code.
-- Do not invent requirements or guess answers. If the story does not say, mark it "Needs BA decision".
-- Give every test case a stable, unique ID, a criterion, title, steps, expected result and category (positive, negative or edge).
-- Do not claim that all possible cases have been found.
-- For access control, check that a denial reveals nothing about the protected item.
-- Do not add or remove PR labels.
-- If there are no acceptance criteria, report that as a blocker instead of writing test cases.
 
-## Report format
+Steps
 
-### Summary
-Two or three lines, ending with: Ready for coding, or Gaps to resolve.
+1. Read the user story changed in this PR (userstory/<story-id>.md, .agents/skills/userstory/<story-id>.md, or the PR description), including its scenario and acceptance criteria. Read AGENTS.md and related codebase files (server.js, public/, server.test.js, rbac.test.js) for context.
+2. Analyse the story: users and roles, allowed vs. restricted actions, inputs, expected results, error handling, impacted modules, and test prerequisites/data.
+3. Find gaps: anything missing, unclear, contradictory, or untestable.
+4. Design positive, negative, and edge test cases covering every acceptance criterion (plus regression checks for existing demo accounts demo / demo and user1 / user1).
+5. Save the test cases to test-cases/<story-id>.md on the PR branch.
+6. Post the structured QA Review report directly as a comment on the Pull Request.
 
-### Requirement gaps
-| ID | Gap | Question for BA | Blocks coding? |
+Rules
 
-### Test cases
-Separate tables for Positive, Negative and Edge:
-| ID | Precondition | Steps | Expected result | Acceptance criterion |
+• Do NOT execute tests or start the application: Do not run npm test, npm start, standalone scripts, or headless browsers during qa-review. Test execution belongs strictly to later stages (ready-for-dev, ready-for-explore, explore-passed).
+• Only create or update files under test-cases/<story-id>.md. Do not write .json manifests, .openhands-report.md, or modify application code (server.js, public/).
+• Do not invent requirements or guess answers. If the story does not specify expected behavior, mark it "Needs BA decision".
+• Give every test case a stable, unique ID (TC-01, TC-02, ...), category (Positive, Negative, or Edge), precondition, steps, expected result, and mapped acceptance criterion (AC-X).
+• For access control, verify that a denial reveals nothing about the protected item.
+• Do not add or remove PR labels (qa-passed is added by a human reviewer after reviewing your output).
+• If there are no acceptance criteria, report that as a blocker instead of writing test cases.
+
+PR Comment & Report Format
+
+
+
+Summary
+
+Two or three lines summarizing scope, testability verdict (Testable or Not Testable — Clarification Needed), and coverage, ending with: Ready for coding (pending human qa-passed label) or Gaps to resolve.
+
+Testability, Impacted Areas & Prerequisites
+
+• Testability Assessment: State whether the story and acceptance criteria are clear, observable, and testable (Testable / Partially Testable / Untestable) with brief reasoning.
+• Impacted Files/Modules: List backend routes, frontend views, and existing test suites affected.
+• Prerequisites & Test Data: List required demo accounts, roles, and initial state needed for testing.
+
+Requirement Gaps
+
+
+ID	Gap	Question for BA	Blocks coding?
+
+
+Test Cases (test-cases/<story-id>.md)
+
+Separate tables for Positive, Negative, and Edge cases:
+
+ID	Precondition	Steps	Expected result	Acceptance criterion
