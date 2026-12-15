@@ -1,0 +1,48 @@
+Test Case: TC-21
+Category: edge
+Title: two browsers keep independent labels
+Acceptance criterion: AC-2
+Steps Executed: 1. Log in as demo in browser A and user1 in browser B. 2. Open /welcome in both. 3. Log out of A.
+Expected Result: Browser A shows "Logged in as: demo", browser B shows "Logged in as: user1"; logging out of A does not change B's label.
+Actual Result: Browser A showed "Logged in as: demo" and browser B showed "Logged in as: user1". Logging out of A redirected A to /login while B kept "Logged in as: user1".
+Status: PASS
+Evidence: qa-reports/pr-15/screenshots/TC-21-browser-a-demo.png; qa-reports/pr-15/screenshots/TC-21-browser-b-user1.png; qa-reports/pr-15/screenshots/TC-21-browser-a-after-logout.png; qa-reports/pr-15/screenshots/TC-21-browser-b-after-a-logout.png
+
+Raw Execution Evidence:
+Browser A text:
+Welcome, demo!
+
+Logged in as: demo
+
+Role: admin
+
+Open Client A Report (report-a)
+Open Client B Report (report-b)
+
+Log out
+
+Browser B text:
+Welcome, user1!
+
+Logged in as: user1
+
+Role: client-a
+
+Open Client A Report (report-a)
+Open Client B Report (report-b)
+
+Log out
+
+Browser A URL after logout: http://localhost:3000/login
+
+Browser B text after A logout:
+Welcome, user1!
+
+Logged in as: user1
+
+Role: client-a
+
+Open Client A Report (report-a)
+Open Client B Report (report-b)
+
+Log out

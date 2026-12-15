@@ -1,0 +1,19 @@
+Test Case: TC-11
+Category: negative
+Title: wrong password is rejected without a label
+Acceptance criterion: AC-1 (negative)
+Steps Executed: 1. Submit demo / wrong-password on /login. 2. Inspect the redirect target.
+Expected Result: 302 to /login?error=1, no sid cookie issued, and no "Logged in as:" label anywhere in the response.
+Actual Result: demo / wrong-password returned 302 to /login?error=1, issued no sid cookie, and rendered no label.
+Status: PASS
+Evidence: qa-reports/pr-15/logs/TC-11.log
+
+Raw Execution Evidence:
+Request: POST /login
+Request cookie: (none)
+Request body: username=demo&password=wrong-password
+Response status: 302
+Response Location: /login?error=1
+Set-Cookie: (none)
+Response body:
+(empty)

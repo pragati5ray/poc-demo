@@ -1,0 +1,77 @@
+Test Case: TC-13
+Category: negative
+Title: logout removes the label for the old cookie
+Acceptance criterion: AC-1 (negative)
+Steps Executed: 1. Log in as demo and confirm the label. 2. Request /logout. 3. Re-request /welcome with the old cookie.
+Expected Result: After logout the old cookie yields 302 to /login; the previously shown "Logged in as: demo" label is no longer served.
+Actual Result: The demo label was visible before logout; /logout returned 302 to /login; the browser and the old cookie both then landed on /login with no demo label.
+Status: PASS
+Evidence: qa-reports/pr-15/screenshots/TC-13-after-logout-login.png; qa-reports/pr-15/logs/TC-13.log
+
+Raw Execution Evidence:
+Before logout:
+Request: GET /welcome
+Request cookie: sid=fc9f7c6051a932c702e570e66dd9f46cc8065b4811a9113e
+Response status: 200
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome, demo!</h1>
+    <p class="logged-in" id="logged-in-as">Logged in as: demo</p>
+    <p class="role">Role: <strong>admin</strong></p>
+    <p class="actions">
+  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+</p>
+    <a class="button" href="/logout">Log out</a>
+  </main>
+</body>
+</html>
+
+
+Logout:
+Request: GET /logout
+Request cookie: sid=fc9f7c6051a932c702e570e66dd9f46cc8065b4811a9113e
+Response status: 302
+Response Location: /login
+Set-Cookie: sid=; HttpOnly; Path=/; Max-Age=0
+Response body:
+(empty)
+
+After logout with old cookie:
+Request: GET /welcome
+Request cookie: sid=fc9f7c6051a932c702e570e66dd9f46cc8065b4811a9113e
+Response status: 302
+Response Location: /login
+Set-Cookie: (none)
+Response body:
+(empty)
+
+Browser before logout:
+Welcome, demo!
+
+Logged in as: demo
+
+Role: admin
+
+Open Client A Report (report-a)
+Open Client B Report (report-b)
+
+Log out
+
+Browser after logout URL: http://localhost:3000/login
+Browser after logout text:
+Login
+Username
+Password
+ Log in

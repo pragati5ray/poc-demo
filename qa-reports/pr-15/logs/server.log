@@ -1,0 +1,5 @@
+npm notice run poc-demo@1.0.0 start
+npm notice run node server.js
+Server running at http://localhost:3000
+2026-12-15T23:19:54.895Z DENIED user=user1 path=/welcome?report=report-b
+2026-12-15T23:20:24.256Z DENIED user=user1 path=/welcome?report=report-b

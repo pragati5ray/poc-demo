@@ -1,0 +1,19 @@
+Test Case: TC-12
+Category: negative
+Title: unknown account is rejected
+Acceptance criterion: AC-2 (negative)
+Steps Executed: 1. Submit demo2 / demo2.
+Expected Result: Login is rejected with 302 to /login?error=1; no dashboard and no username label are served.
+Actual Result: demo2 / demo2 returned 302 to /login?error=1, issued no sid cookie, and served no dashboard or label.
+Status: PASS
+Evidence: qa-reports/pr-15/logs/TC-12.log
+
+Raw Execution Evidence:
+Request: POST /login
+Request cookie: (none)
+Request body: username=demo2&password=demo2
+Response status: 302
+Response Location: /login?error=1
+Set-Cookie: (none)
+Response body:
+(empty)

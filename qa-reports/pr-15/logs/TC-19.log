@@ -1,0 +1,42 @@
+Test Case: TC-19
+Category: edge
+Title: label markup is escaped and fully rendered
+Acceptance criterion: AC-1
+Steps Executed: 1. Log in as demo. 2. Request /welcome. 3. Inspect the raw HTML around the label.
+Expected Result: The username is emitted as escaped text (no unescaped <, >, &, ", ' from user data) and no {{...}} placeholder is left unrendered.
+Actual Result: Raw HTML contains <p class="logged-in" id="logged-in-as">Logged in as: demo</p> with no unresolved {{...}} placeholders. The demo username contains no HTML-special characters.
+Status: PASS
+Evidence: qa-reports/pr-15/logs/TC-19.log
+
+Raw Execution Evidence:
+Request: GET /welcome
+Request cookie: sid=65ba65dde72626b8f5fc606406a21e3f71cd52c4dffff56d
+Response status: 200
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome, demo!</h1>
+    <p class="logged-in" id="logged-in-as">Logged in as: demo</p>
+    <p class="role">Role: <strong>admin</strong></p>
+    <p class="actions">
+  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+</p>
+    <a class="button" href="/logout">Log out</a>
+  </main>
+</body>
+</html>
+
+
+Matched label markup:
+<p class="logged-in" id="logged-in-as">Logged in as: demo</p>

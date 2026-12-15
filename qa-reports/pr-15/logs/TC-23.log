@@ -1,0 +1,23 @@
+Test Case: TC-23
+Category: edge
+Title: denied report keeps the label and leaks nothing
+Acceptance criterion: AC-2 (US-001 regression)
+Steps Executed: 1. Log in as user1. 2. Open /welcome?report=report-b.
+Expected Result: The page still shows "Logged in as: user1" together with Access denied, and leaks no report title, client name, owner, or status.
+Actual Result: The denied page showed "Logged in as: user1" and "Access denied" with no report title, client name, owner, or status.
+Status: PASS
+Evidence: qa-reports/pr-15/screenshots/TC-23-user1-report-b-access-denied.png; qa-reports/pr-15/logs/TC-23.log
+
+Raw Execution Evidence:
+Visible text:
+Welcome, user1!
+
+Logged in as: user1
+
+Role: client-a
+
+Access denied
+
+Back to dashboard
+
+Log out

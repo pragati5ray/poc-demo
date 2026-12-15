@@ -1,0 +1,3 @@
+US-003 server denial log (final execution run)
+Format: <ISO timestamp> DENIED user=<username> path=<requested path>
+2026-12-15T23:20:24.256Z DENIED user=user1 path=/welcome?report=report-b
