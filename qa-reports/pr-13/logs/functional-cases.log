@@ -1,0 +1,27 @@
+FAIL    TC-01 Dashboard shows a control labelled "Sign Out" :: no control labelled "Sign Out" on /welcome
+FAIL    TC-02 Legacy "Logout"/"Log out" label absent :: logout control labels: ["Log out"]
+PASS    TC-03 Clicking the logout control returns the login screen :: status=302 location=/login
+PASS    TC-04 Sign-out clears the session cookie :: set-cookie=sid=; HttpOnly; Path=/; Max-Age=0
+PASS    TC-05 Dashboard is not reachable with the old session :: status=302 location=/login
+PASS    TC-06 Login form is displayed after sign-out :: status=200, form fields present=true
+PASS    TC-07 Session cookie was issued at login :: login set-cookie=sid=39f218e2df3a537e96010b07d5f9656ba3d3b66ea1eb9abc; HttpOnly; Path=/; SameSite=Lax
+PASS    TC-08 user1 dashboard keeps username, role and report links :: username/role/report links present=true
+PASS    TC-09 user1 can still open Client A report in the UI :: report-a fields rendered=true
+PASS    TC-10 user1 can still read Client A through the API :: status=200
+PASS    TC-11 user1 can still download Client A report :: status=200 disposition=attachment; filename="report-a.json"
+PASS    TC-12 demo/admin dashboard still shows admin role :: admin dashboard rendered
+PASS    TC-13 demo/admin can still read Client B report :: status=200
+PASS    TC-14 Forbidden report is denied with 404 "Access denied" :: status=404 body={"error":"Access denied"}
+PASS    TC-15 Forbidden and missing reports are indistinguishable :: forbidden=404/{"error":"Access denied"} missing=404/{"error":"Access denied"}
+PASS    TC-16 Denied UI page shows "Access denied" and leaks nothing :: no report details leaked
+PASS    TC-17 Unauthenticated API request returns 401 :: status=401
+PASS    TC-18 Wrong password is rejected :: status=302 location=/login?error=1
+PASS    TC-19 Replaying a signed-out session cookie cannot reach reports :: old cookie rejected after sign-out
+PASS    TC-20 Sign-out without a session redirects to login :: status=302 location=/login
+PASS    TC-21 Repeated sign-out is handled without errors :: first=302 second=302
+PASS    TC-22 Non-GET sign-out request is handled :: POST /logout status=302
+FAIL    TC-23 Sign-out path with a trailing slash :: GET /logout/ status=404 (302 expected, 404 observed)
+PASS    TC-24 Signing out one user does not end another user session :: admin dashboard status=200
+PASS    TC-25 User can log in again after signing out :: dashboard status=200
+
+SUMMARY total=25 pass=22 fail=3
