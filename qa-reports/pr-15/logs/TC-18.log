@@ -1,0 +1,82 @@
+Test Case: TC-18
+Category: edge
+Title: repeated requests and refresh keep exactly one label
+Acceptance criterion: AC-2
+Steps Executed: 1. Log in as user1. 2. Request /welcome three times, including one full page refresh.
+Expected Result: Every response is 200 and contains exactly one "Logged in as: user1" label; repeated requests do not duplicate or drop the label.
+Actual Result: Three page loads (two HTTP requests plus one browser full refresh) each returned 200 with exactly one "Logged in as: user1" label.
+Status: PASS
+Evidence: qa-reports/pr-15/screenshots/TC-18-user1-dashboard-refresh.png; qa-reports/pr-15/logs/TC-18.log
+
+Raw Execution Evidence:
+Browser visible text after refresh (label count 1):
+Welcome, user1!
+
+Logged in as: user1
+
+Role: client-a
+
+Open Client A Report (report-a)
+Open Client B Report (report-b)
+
+Log out
+
+HTTP request 1:
+Request: GET /welcome
+Request cookie: sid=533d62ac73ab36f5f494b511b05c1dbc8d930aae2cf6985d
+Response status: 200
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome, user1!</h1>
+    <p class="logged-in" id="logged-in-as">Logged in as: user1</p>
+    <p class="role">Role: <strong>client-a</strong></p>
+    <p class="actions">
+  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+</p>
+    <a class="button" href="/logout">Log out</a>
+  </main>
+</body>
+</html>
+
+
+HTTP request 2:
+Request: GET /welcome
+Request cookie: sid=533d62ac73ab36f5f494b511b05c1dbc8d930aae2cf6985d
+Response status: 200
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome, user1!</h1>
+    <p class="logged-in" id="logged-in-as">Logged in as: user1</p>
+    <p class="role">Role: <strong>client-a</strong></p>
+    <p class="actions">
+  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+</p>
+    <a class="button" href="/logout">Log out</a>
+  </main>
+</body>
+</html>
+

@@ -1,0 +1,28 @@
+Test Case: TC-20
+Category: edge
+Title: trailing slash and non-GET /welcome return 404
+Acceptance criterion: AC-1
+Steps Executed: 1. Log in as demo. 2. Request GET /welcome/. 3. Request POST /welcome.
+Expected Result: Current behaviour is 404 Not found for both. Trailing-slash and non-GET handling is unspecified — Needs BA decision (G-7).
+Actual Result: GET /welcome/ and POST /welcome both returned 404 Not found, matching the scripted current behaviour. Trailing-slash and non-GET handling remains gap G-7.
+Status: PASS
+Evidence: qa-reports/pr-15/logs/TC-20.log
+
+Raw Execution Evidence:
+GET /welcome/:
+Request: GET /welcome/
+Request cookie: sid=4a75ab2d415162fca6b982ea4b54311ad40631459331deae
+Response status: 404
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+Not found
+
+POST /welcome:
+Request: POST /welcome
+Request cookie: sid=4a75ab2d415162fca6b982ea4b54311ad40631459331deae
+Response status: 404
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+Not found

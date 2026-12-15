@@ -1,0 +1,12 @@
+US-003 QA execution environment
+Executed at: 2026-12-15 23:21:00 UTC
+Repository: pragati5ray/poc-demo
+PR: #15
+Branch: issue-14
+Commit SHA: 6dfada59b7c43c369e3059614fac5b7c77fe373a
+Application URL: http://localhost:3000
+Start command: npm start
+Node: v24.22.3
+Chromium: Chromium 156.0.8078.129 built on Debian GNU/Linux 13 (trixie)
+Test cases: test-cases/US-003.md (24 cases)
+Unit tests: not run at this stage, per qa-report skill

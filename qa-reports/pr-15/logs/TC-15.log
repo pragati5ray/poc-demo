@@ -1,0 +1,19 @@
+Test Case: TC-15
+Category: edge
+Title: case-variant username is rejected
+Acceptance criterion: AC-2
+Steps Executed: 1. Submit User1 / user1 on /login.
+Expected Result: Login is rejected (/login?error=1); no label with a case-variant username is displayed.
+Actual Result: User1 / user1 was rejected with 302 to /login?error=1; no session or case-variant label was rendered.
+Status: PASS
+Evidence: qa-reports/pr-15/logs/TC-15.log
+
+Raw Execution Evidence:
+Request: POST /login
+Request cookie: (none)
+Request body: username=User1&password=user1
+Response status: 302
+Response Location: /login?error=1
+Set-Cookie: (none)
+Response body:
+(empty)

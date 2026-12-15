@@ -1,0 +1,43 @@
+Test Case: TC-03
+Category: positive
+Title: demo dashboard has a fully rendered label
+Acceptance criterion: AC-1
+Steps Executed: 1. Log in as demo. 2. Request /welcome. 3. Read the returned HTML.
+Expected Result: The label appears with the session username and no unresolved template token ({{username}}, {{role}}, {{reportSection}}) is present.
+Actual Result: GET /welcome returned 200 with exactly one label "Logged in as: demo" and no unresolved {{...}} tokens.
+Status: PASS
+Evidence: qa-reports/pr-15/logs/TC-03.log
+
+Raw Execution Evidence:
+Request: GET /welcome
+Request cookie: sid=6160f71e3aa3afe304060acd26d669d5f9579add0cbcb428
+Response status: 200
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome, demo!</h1>
+    <p class="logged-in" id="logged-in-as">Logged in as: demo</p>
+    <p class="role">Role: <strong>admin</strong></p>
+    <p class="actions">
+  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+</p>
+    <a class="button" href="/logout">Log out</a>
+  </main>
+</body>
+</html>
+
+
+Extracted labels: [
+  "Logged in as: demo"
+]

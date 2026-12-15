@@ -1,0 +1,51 @@
+Test Case: TC-22
+Category: edge
+Title: 320px viewport keeps the label usable
+Acceptance criterion: AC-2
+Steps Executed: 1. Log in as user1. 2. Open /welcome at 320px width. 3. Inspect the card layout.
+Expected Result: The username label wraps inside the card without horizontal overflow or clipped text; the report links and log-out control stay usable.
+Actual Result: At 320px the label stayed inside the card, the page had no horizontal overflow, and all 3 links/buttons were visible and usable.
+Status: PASS
+Evidence: qa-reports/pr-15/screenshots/TC-22-user1-320px.png; qa-reports/pr-15/logs/TC-22.log
+
+Raw Execution Evidence:
+{
+  "text": "Logged in as: user1",
+  "labelRect": {
+    "left": 32,
+    "right": 288,
+    "top": 331.4375,
+    "bottom": 350.4375,
+    "width": 256,
+    "height": 19
+  },
+  "cardRect": {
+    "left": 0,
+    "right": 320,
+    "top": 202,
+    "bottom": 598,
+    "width": 320,
+    "height": 396
+  },
+  "scrollWidth": 320,
+  "clientWidth": 320,
+  "linkTexts": [
+    {
+      "text": "Open Client A Report (report-a)",
+      "width": 256,
+      "height": 57.1875
+    },
+    {
+      "text": "Open Client B Report (report-b)",
+      "width": 256,
+      "height": 57.1875
+    },
+    {
+      "text": "Log out",
+      "width": 91.875,
+      "height": 38.1875
+    }
+  ],
+  "labelDisplay": "block",
+  "labelVisibility": "visible"
+}

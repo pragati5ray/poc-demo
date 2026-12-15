@@ -1,0 +1,18 @@
+Test Case: TC-09
+Category: negative
+Title: forged session cookie is rejected
+Acceptance criterion: AC-3
+Steps Executed: 1. Request GET /welcome with the forged cookie sid=deadbeef.
+Expected Result: Treated as unauthenticated: 302 to /login, no username rendered, no session accepted.
+Actual Result: The forged sid=deadbeef cookie was treated as unauthenticated: 302 to /login with no username rendered.
+Status: PASS
+Evidence: qa-reports/pr-15/logs/TC-09.log
+
+Raw Execution Evidence:
+Request: GET /welcome
+Request cookie: sid=deadbeef
+Response status: 302
+Response Location: /login
+Set-Cookie: (none)
+Response body:
+(empty)

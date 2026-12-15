@@ -1,0 +1,37 @@
+Test Case: TC-07
+Category: positive
+Title: label is server-rendered with JavaScript disabled
+Acceptance criterion: AC-2
+Steps Executed: 1. Log in as user1. 2. Request /welcome with JavaScript disabled in the browser. 3. Read the page.
+Expected Result: The username label is present in the server-rendered HTML (no client-side script required).
+Actual Result: With JavaScript disabled, the browser rendered the server-side label "Logged in as: user1"; no client-side script was needed.
+Status: PASS
+Evidence: qa-reports/pr-15/screenshots/TC-07-user1-dashboard-js-disabled.png; qa-reports/pr-15/logs/TC-07.log
+
+Raw Execution Evidence:
+HTML source: DOM.getOuterHTML
+Extracted labels: [
+  "Logged in as: user1"
+]
+
+Rendered HTML excerpt:
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome, user1!</h1>
+    <p class="logged-in" id="logged-in-as">Logged in as: user1</p>
+    <p class="role">Role: <strong>client-a</strong></p>
+    <p class="actions">
+  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+</p>
+    <a class="button" href="/logout">Log out</a>
+  </main>
+
+
+</body></html>

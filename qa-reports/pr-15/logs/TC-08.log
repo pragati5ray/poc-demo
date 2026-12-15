@@ -1,0 +1,18 @@
+Test Case: TC-08
+Category: negative
+Title: no cookie produces no label
+Acceptance criterion: AC-3
+Steps Executed: 1. Request GET /welcome with no cookie header.
+Expected Result: 302 to /login; the response body contains no "Logged in as:" text and no username.
+Actual Result: GET /welcome without a cookie returned 302 to /login with an empty body and no username or label.
+Status: PASS
+Evidence: qa-reports/pr-15/logs/TC-08.log
+
+Raw Execution Evidence:
+Request: GET /welcome
+Request cookie: (none)
+Response status: 302
+Response Location: /login
+Set-Cookie: (none)
+Response body:
+(empty)

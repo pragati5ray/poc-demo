@@ -1,0 +1,61 @@
+Test Case: TC-24
+Category: edge
+Title: report links and logout still work for demo
+Acceptance criterion: AC-1 (regression)
+Steps Executed: 1. Log in as demo and open /welcome. 2. Use the report links. 3. Use the log-out control.
+Expected Result: Both report links and /logout still work after the label change: report pages render and logout returns 302 to /login.
+Actual Result: From the demo dashboard, the report-a link rendered Client A Q1 Report, the report-b link rendered Client B Q1 Report, and the logout link returned to /login with no label.
+Status: PASS
+Evidence: qa-reports/pr-15/screenshots/TC-24-demo-report-a.png; qa-reports/pr-15/screenshots/TC-24-demo-report-b.png; qa-reports/pr-15/screenshots/TC-24-after-logout-login.png; qa-reports/pr-15/logs/TC-24.log
+
+Raw Execution Evidence:
+Report A URL: http://localhost:3000/welcome?report=report-a
+Report A text:
+Welcome, demo!
+
+Logged in as: demo
+
+Role: admin
+
+Open Client A Report (report-a)
+Open Client B Report (report-b)
+
+Client A Q1 Report
+Owner
+Alice
+Status
+Final
+
+Client A revenue grew 12% in Q1.
+
+Download report
+Log out
+
+Report B URL: http://localhost:3000/welcome?report=report-b
+Report B text:
+Welcome, demo!
+
+Logged in as: demo
+
+Role: admin
+
+Open Client A Report (report-a)
+Open Client B Report (report-b)
+
+Client B Q1 Report
+Owner
+Bob
+Status
+Confidential
+
+Client B merger plan.
+
+Download report
+Log out
+
+Logout URL: http://localhost:3000/login
+Logout text:
+Login
+Username
+Password
+ Log in

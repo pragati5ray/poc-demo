@@ -1,0 +1,62 @@
+Test Case: TC-06
+Category: positive
+Title: unauthenticated /welcome redirects to login
+Acceptance criterion: AC-3
+Steps Executed: 1. Request /welcome with no cookie. 2. Follow the redirect.
+Expected Result: 302 with Location: /login; the login form is shown and no username label or dashboard content is rendered.
+Actual Result: Unauthenticated /welcome returned 302 to /login; the browser followed the redirect to /login and rendered only the login form, with no username label or dashboard content.
+Status: PASS
+Evidence: qa-reports/pr-15/screenshots/TC-06-unauthenticated-redirect-login.png; qa-reports/pr-15/logs/TC-06.log
+
+Raw Execution Evidence:
+Unauthenticated request:
+Request: GET /welcome
+Request cookie: (none)
+Response status: 302
+Response Location: /login
+Set-Cookie: (none)
+Response body:
+(empty)
+
+Browser URL: http://localhost:3000/login
+Browser visible text:
+Login
+Username
+Password
+ Log in
+
+Followed login page:
+Request: GET /login
+Request cookie: (none)
+Response status: 200
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Login</h1>
+    <p id="error" class="error" hidden>Invalid username or password.</p>
+    <form method="POST" action="/login">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Log in</button>
+    </form>
+  </main>
+  <script>
+    if (new URLSearchParams(location.search).has('error')) {
+      document.getElementById('error').hidden = false;
+    }
+  </script>
+</body>
+</html>
+

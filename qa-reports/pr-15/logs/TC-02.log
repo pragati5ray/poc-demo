@@ -1,0 +1,53 @@
+Test Case: TC-02
+Category: positive
+Title: user1 login shows the exact logged-in label
+Acceptance criterion: AC-2
+Steps Executed: 1. Open /login. 2. Submit user1 / user1. 3. Land on /welcome.
+Expected Result: Response is 200 and the visible page text contains the exact string "Logged in as: user1".
+Actual Result: Browser submitted user1 / user1, landed on /welcome, and visible text contained "Logged in as: user1". HTTP verification returned 200.
+Status: PASS
+Evidence: qa-reports/pr-15/screenshots/TC-02-user1-dashboard.png
+
+Raw Execution Evidence:
+Browser URL: http://localhost:3000/welcome
+Visible text:
+Welcome, user1!
+
+Logged in as: user1
+
+Role: client-a
+
+Open Client A Report (report-a)
+Open Client B Report (report-b)
+
+Log out
+
+HTTP verification:
+Request: GET /welcome
+Request cookie: sid=343a8049aec3c0ea53b4bd1ab67b6a0112c9cef4dc9e4cc1
+Response status: 200
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome, user1!</h1>
+    <p class="logged-in" id="logged-in-as">Logged in as: user1</p>
+    <p class="role">Role: <strong>client-a</strong></p>
+    <p class="actions">
+  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+</p>
+    <a class="button" href="/logout">Log out</a>
+  </main>
+</body>
+</html>
+

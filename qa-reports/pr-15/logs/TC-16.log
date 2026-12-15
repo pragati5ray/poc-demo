@@ -1,0 +1,19 @@
+Test Case: TC-16
+Category: edge
+Title: padded username is rejected
+Acceptance criterion: AC-2
+Steps Executed: 1. Submit " user1 " / user1 on /login.
+Expected Result: Current server behaviour is rejection (/login?error=1); the dashboard never shows a padded or trimmed variant of the label. Trimming is Needs BA decision (G-6).
+Actual Result: " user1 " / user1 was rejected with 302 to /login?error=1; no padded or trimmed label was rendered. Current behaviour matches the scripted expectation; trimming remains gap G-6.
+Status: PASS
+Evidence: qa-reports/pr-15/logs/TC-16.log
+
+Raw Execution Evidence:
+Request: POST /login
+Request cookie: (none)
+Request body: username=+user1+&password=user1
+Response status: 302
+Response Location: /login?error=1
+Set-Cookie: (none)
+Response body:
+(empty)

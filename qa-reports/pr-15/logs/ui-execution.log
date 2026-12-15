@@ -1,0 +1,55 @@
+TC-01 PASS - demo login shows the exact logged-in label
+TC-02 PASS - user1 login shows the exact logged-in label
+TC-03 PASS - demo dashboard has a fully rendered label
+TC-04 PASS - user1 label does not contain demo
+TC-05 PASS - dashboard keeps role, report links, and logout
+TC-06 PASS - unauthenticated /welcome redirects to login
+TC-07 PASS - label is server-rendered with JavaScript disabled
+TC-08 PASS - no cookie produces no label
+TC-09 PASS - forged session cookie is rejected
+TC-10 PASS - query string cannot override the username
+TC-11 PASS - wrong password is rejected without a label
+TC-12 PASS - unknown account is rejected
+TC-13 PASS - logout removes the label for the old cookie
+TC-14 PASS - separate sessions never swap labels
+TC-15 PASS - case-variant username is rejected
+TC-16 PASS - padded username is rejected
+TC-17 PASS - root redirect leads to the labeled dashboard
+TC-18 PASS - repeated requests and refresh keep exactly one label
+TC-19 PASS - label markup is escaped and fully rendered
+TC-20 PASS - trailing slash and non-GET /welcome return 404
+TC-21 PASS - two browsers keep independent labels
+TC-22 PASS - 320px viewport keeps the label usable
+TC-23 PASS - denied report keeps the label and leaks nothing
+TC-24 PASS - report links and logout still work for demo
+US-003 QA execution summary
+Executed: 24
+Passed: 24
+Failed: 0
+Pass rate: 100.0%
+
+TC-01	positive	PASS	demo login shows the exact logged-in label
+TC-02	positive	PASS	user1 login shows the exact logged-in label
+TC-03	positive	PASS	demo dashboard has a fully rendered label
+TC-04	positive	PASS	user1 label does not contain demo
+TC-05	positive	PASS	dashboard keeps role, report links, and logout
+TC-06	positive	PASS	unauthenticated /welcome redirects to login
+TC-07	positive	PASS	label is server-rendered with JavaScript disabled
+TC-08	negative	PASS	no cookie produces no label
+TC-09	negative	PASS	forged session cookie is rejected
+TC-10	negative	PASS	query string cannot override the username
+TC-11	negative	PASS	wrong password is rejected without a label
+TC-12	negative	PASS	unknown account is rejected
+TC-13	negative	PASS	logout removes the label for the old cookie
+TC-14	negative	PASS	separate sessions never swap labels
+TC-15	edge	PASS	case-variant username is rejected
+TC-16	edge	PASS	padded username is rejected
+TC-17	edge	PASS	root redirect leads to the labeled dashboard
+TC-18	edge	PASS	repeated requests and refresh keep exactly one label
+TC-19	edge	PASS	label markup is escaped and fully rendered
+TC-20	edge	PASS	trailing slash and non-GET /welcome return 404
+TC-21	edge	PASS	two browsers keep independent labels
+TC-22	edge	PASS	320px viewport keeps the label usable
+TC-23	edge	PASS	denied report keeps the label and leaks nothing
+TC-24	edge	PASS	report links and logout still work for demo
+

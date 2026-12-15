@@ -1,0 +1,70 @@
+Test Case: TC-14
+Category: negative
+Title: separate sessions never swap labels
+Acceptance criterion: AC-2
+Steps Executed: 1. Create a demo session and a user1 session. 2. Request /welcome with each cookie.
+Expected Result: Each response shows only its own account (demo and user1 respectively); the labels are never swapped or merged.
+Actual Result: The demo cookie rendered only "Logged in as: demo" and the user1 cookie rendered only "Logged in as: user1".
+Status: PASS
+Evidence: qa-reports/pr-15/logs/TC-14.log
+
+Raw Execution Evidence:
+Demo session:
+Request: GET /welcome
+Request cookie: sid=a575ece3a691309a7d74cfd4ced11d3df47a73b84bc83e92
+Response status: 200
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome, demo!</h1>
+    <p class="logged-in" id="logged-in-as">Logged in as: demo</p>
+    <p class="role">Role: <strong>admin</strong></p>
+    <p class="actions">
+  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+</p>
+    <a class="button" href="/logout">Log out</a>
+  </main>
+</body>
+</html>
+
+
+User1 session:
+Request: GET /welcome
+Request cookie: sid=55c0ca81c894c03c9a0c1e536c40168f090c9dfae672173a
+Response status: 200
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome, user1!</h1>
+    <p class="logged-in" id="logged-in-as">Logged in as: user1</p>
+    <p class="role">Role: <strong>client-a</strong></p>
+    <p class="actions">
+  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+</p>
+    <a class="button" href="/logout">Log out</a>
+  </main>
+</body>
+</html>
+

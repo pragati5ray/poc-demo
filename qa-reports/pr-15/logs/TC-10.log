@@ -1,0 +1,70 @@
+Test Case: TC-10
+Category: negative
+Title: query string cannot override the username
+Acceptance criterion: AC-2
+Steps Executed: 1. Log in as user1. 2. Request /welcome?username=admin and /welcome?user=demo.
+Expected Result: The label still shows user1; query-string input cannot override the displayed username.
+Actual Result: Both query-string variants kept the label "Logged in as: user1"; neither override was rendered.
+Status: PASS
+Evidence: qa-reports/pr-15/logs/TC-10.log
+
+Raw Execution Evidence:
+?username=admin:
+Request: GET /welcome?username=admin
+Request cookie: sid=3ab07abd675c14d5e83f220afc3a26f008fc4753063e580b
+Response status: 200
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome, user1!</h1>
+    <p class="logged-in" id="logged-in-as">Logged in as: user1</p>
+    <p class="role">Role: <strong>client-a</strong></p>
+    <p class="actions">
+  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+</p>
+    <a class="button" href="/logout">Log out</a>
+  </main>
+</body>
+</html>
+
+
+?user=demo:
+Request: GET /welcome?user=demo
+Request cookie: sid=3ab07abd675c14d5e83f220afc3a26f008fc4753063e580b
+Response status: 200
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome, user1!</h1>
+    <p class="logged-in" id="logged-in-as">Logged in as: user1</p>
+    <p class="role">Role: <strong>client-a</strong></p>
+    <p class="actions">
+  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+</p>
+    <a class="button" href="/logout">Log out</a>
+  </main>
+</body>
+</html>
+

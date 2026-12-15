@@ -1,0 +1,43 @@
+Test Case: TC-04
+Category: positive
+Title: user1 label does not contain demo
+Acceptance criterion: AC-2
+Steps Executed: 1. Log in as user1. 2. Request /welcome. 3. Inspect the label text only.
+Expected Result: The label shows user1; the string demo does not appear inside the logged-in-as label.
+Actual Result: The label element contained exactly "Logged in as: user1" and did not contain demo.
+Status: PASS
+Evidence: qa-reports/pr-15/logs/TC-04.log
+
+Raw Execution Evidence:
+Request: GET /welcome
+Request cookie: sid=142a63e19458bc746d92a6fa112768fcc853fad86bb07441
+Response status: 200
+Response Location: (none)
+Set-Cookie: (none)
+Response body:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Welcome, user1!</h1>
+    <p class="logged-in" id="logged-in-as">Logged in as: user1</p>
+    <p class="role">Role: <strong>client-a</strong></p>
+    <p class="actions">
+  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>
+  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>
+</p>
+    <a class="button" href="/logout">Log out</a>
+  </main>
+</body>
+</html>
+
+
+Extracted labels: [
+  "Logged in as: user1"
+]
