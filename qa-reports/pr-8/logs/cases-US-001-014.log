@@ -1,0 +1,3 @@
+POST /login wrong password -> 302 /login?error=1 cookie: null
+GET /welcome without session -> 302 /login
+PASS US-001-014 user1 with a wrong password is rejected

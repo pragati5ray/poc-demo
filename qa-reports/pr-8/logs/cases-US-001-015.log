@@ -1,0 +1,10 @@
+2026-12-15T00:41:26.267Z DENIED user=user1 path=/welcome?report=report-x
+GET /welcome?report=report-x -> 200
+contains Access denied: true
+leaks "Client A Q1 Report": false
+leaks "Client B Q1 Report": false
+leaks "Alice": false
+leaks "Bob": false
+leaks "Confidential": false
+leaks "merger plan": false
+PASS US-001-015 invalid report ID in the UI shows Access denied

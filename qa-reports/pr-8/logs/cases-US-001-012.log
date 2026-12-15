@@ -1,0 +1,3 @@
+2026-12-15T00:41:25.943Z DENIED user=user1 path=/api/reports/report-b/download
+GET /api/reports/report-b/download -> 404 {"error":"Access denied"}
+PASS US-001-012 user1 download of report-b returns 404 Access denied

@@ -1,0 +1,4 @@
+2026-12-15T00:41:27.137Z DENIED user=user1 path=/api/reports/report-b
+user1 -> 404 {"error":"Access denied"}
+demo -> 200 Client B Q1 Report
+PASS US-001-022 role differences between user1 and admin

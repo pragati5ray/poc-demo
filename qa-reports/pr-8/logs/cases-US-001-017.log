@@ -1,0 +1,3 @@
+2026-12-15T00:41:26.517Z DENIED user=user1 path=/api/reports/REPORT-A
+GET /api/reports/REPORT-A -> 404 {"error":"Access denied"}
+PASS US-001-017 report IDs are case sensitive

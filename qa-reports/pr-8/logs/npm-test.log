@@ -1,0 +1,34 @@
+npm notice run poc-demo@1.0.0 test
+npm notice run node --test
+▶ US-001 role-based access control
+  ✔ user1 dashboard shows username, role, and report links (49.670436ms)
+  ✔ user1 can read Client A through the UI and API (16.103939ms)
+  ✔ admin can read Client B through the API and download it (7.48251ms)
+2026-12-15T00:41:14.675Z DENIED user=user1 path=/api/reports/report-b
+2026-12-15T00:41:14.676Z DENIED user=user1 path=/api/reports/report-x
+  ✔ forbidden and missing reports are indistinguishable for user1 (7.302949ms)
+2026-12-15T00:41:14.680Z DENIED user=user1 path=/welcome?report=report-b
+2026-12-15T00:41:14.683Z DENIED user=user1 path=/welcome?report=report-x
+  ✔ denied UI requests show Access denied without report details (6.598949ms)
+2026-12-15T00:41:14.686Z DENIED user=anonymous path=/api/reports/report-a
+2026-12-15T00:41:14.687Z DENIED user=anonymous path=/api/reports/report-a/download
+  ✔ unauthenticated API and download requests return 401 (3.13099ms)
+2026-12-15T00:41:14.690Z DENIED user=user1 path=/api/reports/report-b
+2026-12-15T00:41:14.690Z DENIED user=user1 path=/api/reports/report-b
+  ✔ every denial is logged and successful reads are not (3.6778ms)
+2026-12-15T00:41:14.693Z DENIED user=user1 path=/api/reports/
+2026-12-15T00:41:14.695Z DENIED user=user1 path=/api/reports/REPORT-A
+2026-12-15T00:41:14.696Z DENIED user=user1 path=/api/reports/..%2F..%2Fetc%2Fpasswd
+  ✔ unknown, case-variant, and traversal IDs are denied (5.376789ms)
+2026-12-15T00:41:14.701Z DENIED user=anonymous path=/api/reports/report-a
+  ✔ logout invalidates the session and wrong passwords are rejected (5.001ms)
+✔ US-001 role-based access control (110.721081ms)
+✔ login flow (57.009385ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.350395

@@ -1,0 +1,3 @@
+2026-12-15T00:41:25.853Z DENIED user=anonymous path=/api/reports/report-a/download
+GET /api/reports/report-a/download without session -> 401 {"error":"Unauthorized"}
+PASS US-001-011 unauthenticated download returns 401

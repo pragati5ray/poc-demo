@@ -1,0 +1,4 @@
+GET /welcome -> 200
+contains href="/welcome?report=report-a": true
+contains href="/welcome?report=report-b": true
+PASS US-001-006 dashboard shows both report links

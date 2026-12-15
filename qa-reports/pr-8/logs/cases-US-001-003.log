@@ -1,0 +1,2 @@
+GET /api/reports/report-a -> 200 {"id":"report-a","title":"Client A Q1 Report","owner":"Alice","status":"Final","summary":"Client A revenue grew 12% in Q1.","client":"client-a"}
+PASS US-001-003 admin reads report-a through the API

@@ -1,0 +1,6 @@
+GET /welcome?report=report-a -> 200
+contains "Client A Q1 Report": true
+contains "Alice": true
+contains "Final": true
+contains "Client A revenue grew 12% in Q1.": true
+PASS US-001-002 user1 opens report-a in the UI
