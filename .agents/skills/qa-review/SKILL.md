@@ -1,5 +1,5 @@
 name: qa-review
-description: Review a BA-authored user story before coding. Analyze requirements, identify gaps, impacted areas, and prerequisites, and write positive, negative, and edge test cases in Markdown without executing tests.
+description: Review a BA-authored user story before coding. Verify testability, identify gaps, impacted areas, and prerequisites, and always generate positive, negative, and edge test cases in Markdown without blocking or executing tests.
 
 
 QA Review & Test Case Design
