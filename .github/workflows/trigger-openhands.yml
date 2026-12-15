@@ -37,7 +37,9 @@ jobs:
             --arg msg "$PROMPT" \
             '{repository: $repo, selected_branch: $branch, initial_user_msg: $msg}')
 
-          curl -sS -f -X POST "https://all-hands.dev" \
+          API_URL="https://all-hands.dev"
+
+          curl -sS -f -X POST "$API_URL" \
             -H "Authorization: Bearer $OPENHANDS_API_KEY" \
             -H "Content-Type: application/json" \
             -d "$PAYLOAD"
