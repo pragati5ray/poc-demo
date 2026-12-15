@@ -32,8 +32,8 @@ To use a different port: `PORT=8080 npm start` (PowerShell: `$env:PORT=8080; npm
 
 | Field    | Value  |
 |----------|--------|
-| Username | `demo` |
-| Password | `demo` |
+| Username | `user1` |
+| Password | `user1` |
 
 - Valid credentials redirect to `/welcome`.
 - Invalid credentials return to the login page with an error message.
