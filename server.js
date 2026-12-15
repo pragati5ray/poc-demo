@@ -4,24 +4,79 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const VALID_USER = 'demo';
-const VALID_PASS = 'demo';
 const PUBLIC_DIR = path.join(__dirname, 'public');
+
+const USERS = {
+  demo: { password: 'demo', role: 'admin' },
+  user1: { password: 'user1', role: 'client-a' },
+};
+
+const REPORTS = {
+  'report-a': {
+    id: 'report-a',
+    title: 'Client A Q1 Report',
+    owner: 'Alice',
+    status: 'Final',
+    summary: 'Client A revenue grew 12% in Q1.',
+    client: 'client-a',
+  },
+  'report-b': {
+    id: 'report-b',
+    title: 'Client B Q1 Report',
+    owner: 'Bob',
+    status: 'Confidential',
+    summary: 'Client B merger plan.',
+    client: 'client-b',
+  },
+};
+
+const DENIED_SECTION = [
+  '<p class="error" role="alert">Access denied</p>',
+  '<p><a href="/welcome">Back to dashboard</a></p>',
+].join('\n');
+
+const REPORT_LINKS = [
+  '<p class="actions">',
+  '  <a class="button" href="/welcome?report=report-a">Open Client A Report (report-a)</a>',
+  '  <a class="button" href="/welcome?report=report-b">Open Client B Report (report-b)</a>',
+  '</p>',
+].join('\n');
 
 // In-memory sessions: token -> username
 const sessions = new Map();
+
+function decodeCookie(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
 
 function parseCookies(req) {
   const cookies = {};
   (req.headers.cookie || '').split(';').forEach((part) => {
     const [k, ...v] = part.trim().split('=');
-    if (k) cookies[k] = decodeURIComponent(v.join('='));
+    if (k) cookies[k] = decodeCookie(v.join('='));
   });
   return cookies;
 }
 
 function getUser(req) {
-  return sessions.get(parseCookies(req).sid);
+  const username = sessions.get(parseCookies(req).sid);
+  return Object.prototype.hasOwnProperty.call(USERS, username) ? username : undefined;
+}
+
+function canAccess(user, report) {
+  return Boolean(user && report) && (user.role === 'admin' || user.role === report.client);
+}
+
+function logDenied(username, requestedPath) {
+  console.log(`${new Date().toISOString()} DENIED user=${username || 'anonymous'} path=${requestedPath}`);
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
 function redirect(res, location, headers = {}) {
@@ -29,16 +84,64 @@ function redirect(res, location, headers = {}) {
   res.end();
 }
 
-function sendFile(res, file, user) {
+function renderPage(res, file, values = {}) {
   fs.readFile(path.join(PUBLIC_DIR, file), 'utf8', (err, html) => {
     if (err) {
       res.writeHead(500);
       return res.end('Server error');
     }
-    const escaped = user ? user.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`) : '';
+    const body = Object.entries(values).reduce(
+      (acc, [key, value]) => acc.split(`{{${key}}}`).join(value),
+      html
+    );
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(html.replace('{{username}}', escaped));
+    res.end(body);
   });
+}
+
+function sendJson(res, status, payload, headers = {}) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', ...headers });
+  res.end(JSON.stringify(payload));
+}
+
+function reportDetails(report) {
+  return [
+    '<section class="report">',
+    `  <h2>${escapeHtml(report.title)}</h2>`,
+    '  <dl>',
+    `    <dt>Owner</dt><dd>${escapeHtml(report.owner)}</dd>`,
+    `    <dt>Status</dt><dd>${escapeHtml(report.status)}</dd>`,
+    '  </dl>',
+    `  <p>${escapeHtml(report.summary)}</p>`,
+    `  <a class="button" href="/api/reports/${encodeURIComponent(report.id)}/download">Download report</a>`,
+    '</section>',
+  ].join('\n');
+}
+
+function findReport(id) {
+  return Object.prototype.hasOwnProperty.call(REPORTS, id) ? REPORTS[id] : null;
+}
+
+function handleReports(req, res, pathname) {
+  const username = getUser(req);
+  if (!username) {
+    logDenied(undefined, pathname);
+    return sendJson(res, 401, { error: 'Unauthorized' });
+  }
+
+  const match = /^\/api\/reports\/([^/]+)(\/download)?$/.exec(pathname);
+  const report = match ? findReport(match[1]) : null;
+  if (!report || !canAccess(USERS[username], report)) {
+    logDenied(username, pathname);
+    return sendJson(res, 404, { error: 'Access denied' });
+  }
+
+  if (match[2]) {
+    return sendJson(res, 200, report, {
+      'Content-Disposition': `attachment; filename="${report.id}.json"`,
+    });
+  }
+  return sendJson(res, 200, report);
 }
 
 function readBody(req, cb) {
@@ -51,17 +154,20 @@ function readBody(req, cb) {
 }
 
 const server = http.createServer((req, res) => {
-  const { pathname } = new URL(req.url, 'http://localhost');
+  const url = new URL(req.url, 'http://localhost');
+  const { pathname } = url;
 
   if (req.method === 'GET' && (pathname === '/' || pathname === '/login')) {
-    return getUser(req) ? redirect(res, '/welcome') : sendFile(res, 'login.html');
+    return getUser(req) ? redirect(res, '/welcome') : renderPage(res, 'login.html');
   }
 
   if (req.method === 'POST' && pathname === '/login') {
     return readBody(req, (params) => {
-      if (params.get('username') === VALID_USER && params.get('password') === VALID_PASS) {
+      const username = params.get('username');
+      const user = Object.prototype.hasOwnProperty.call(USERS, username) ? USERS[username] : null;
+      if (user && user.password === params.get('password')) {
         const sid = crypto.randomBytes(24).toString('hex');
-        sessions.set(sid, VALID_USER);
+        sessions.set(sid, username);
         return redirect(res, '/welcome', { 'Set-Cookie': `sid=${sid}; HttpOnly; Path=/; SameSite=Lax` });
       }
       redirect(res, '/login?error=1');
@@ -69,8 +175,30 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.method === 'GET' && pathname === '/welcome') {
-    const user = getUser(req);
-    return user ? sendFile(res, 'welcome.html', user) : redirect(res, '/login');
+    const username = getUser(req);
+    if (!username) return redirect(res, '/login');
+
+    let reportSection = REPORT_LINKS;
+    const reportId = url.searchParams.get('report');
+    if (reportId !== null) {
+      const report = findReport(reportId);
+      if (report && canAccess(USERS[username], report)) {
+        reportSection = `${REPORT_LINKS}\n${reportDetails(report)}`;
+      } else {
+        logDenied(username, req.url);
+        reportSection = DENIED_SECTION;
+      }
+    }
+
+    return renderPage(res, 'welcome.html', {
+      username: escapeHtml(username),
+      role: escapeHtml(USERS[username].role),
+      reportSection,
+    });
+  }
+
+  if (req.method === 'GET' && pathname.startsWith('/api/reports')) {
+    return handleReports(req, res, pathname);
   }
 
   if (req.method === 'GET' && pathname === '/styles.css') {
