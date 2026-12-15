@@ -1,0 +1,222 @@
+{
+  "story": "ISSUE-010",
+  "note": "Issue #10 has no acceptance criteria. Criteria DAC-1..DAC-4 below are QA-derived from the issue title and existing behaviour and need BA confirmation. Case IDs use the ISSUE-010 prefix because the issue has no US- story ID; the story-cases workflow only discovers US-* manifests.",
+  "cases": [
+    {
+      "id": "ISSUE-010-001",
+      "category": "positive",
+      "criterion": "DAC-1",
+      "title": "user1 dashboard shows a logout control after login",
+      "steps": ["Log in as user1 / user1", "Open /welcome", "Inspect the dashboard markup"],
+      "expected": "HTTP 200 dashboard shows the username, role client-a, and a visible logout control linking to /logout"
+    },
+    {
+      "id": "ISSUE-010-002",
+      "category": "positive",
+      "criterion": "DAC-2",
+      "title": "Clicking logout returns the user to the login form",
+      "steps": ["Log in as user1 / user1", "Request /logout with the session cookie", "Follow the redirect"],
+      "expected": "302 to /login and the login form is rendered"
+    },
+    {
+      "id": "ISSUE-010-003",
+      "category": "positive",
+      "criterion": "DAC-3",
+      "title": "Logged-out session cannot reopen the dashboard",
+      "steps": ["Log in as user1", "Log out", "Request /welcome with the pre-logout cookie"],
+      "expected": "302 redirect to /login with no dashboard content"
+    },
+    {
+      "id": "ISSUE-010-004",
+      "category": "positive",
+      "criterion": "DAC-3",
+      "title": "Logged-out session cannot read report APIs",
+      "steps": ["Log in as user1", "Log out", "Request /api/reports/report-a and /api/reports/report-a/download with the pre-logout cookie"],
+      "expected": "Both return 401 with JSON { \"error\": \"Unauthorized\" } and no report data"
+    },
+    {
+      "id": "ISSUE-010-005",
+      "category": "positive",
+      "criterion": "DAC-4",
+      "title": "Admin account logs out the same way",
+      "steps": ["Log in as demo / demo", "Open /welcome", "Click or request /logout", "Request /welcome again"],
+      "expected": "Dashboard shows role admin and logout control; logout redirects to /login; the old session is rejected"
+    },
+    {
+      "id": "ISSUE-010-006",
+      "category": "positive",
+      "criterion": "DAC-2",
+      "title": "Login again after logout creates a working session",
+      "steps": ["Log in as user1", "Log out", "Log in again", "Open /welcome"],
+      "expected": "New session id differs from the logged-out one and the dashboard renders"
+    },
+    {
+      "id": "ISSUE-010-007",
+      "category": "positive",
+      "criterion": "DAC-2",
+      "title": "Logout expires the browser session cookie",
+      "steps": ["Log in as user1", "Request /logout", "Inspect the Set-Cookie response header"],
+      "expected": "Set-Cookie clears sid with HttpOnly, Path=/ and Max-Age=0"
+    },
+    {
+      "id": "ISSUE-010-008",
+      "category": "positive",
+      "criterion": "DAC-4",
+      "title": "Logging out one user keeps another user logged in",
+      "steps": ["Log in as user1 and as demo", "Log out the user1 session", "Open /welcome with the demo cookie"],
+      "expected": "user1 is redirected to /login while the demo dashboard still renders"
+    },
+    {
+      "id": "ISSUE-010-009",
+      "category": "negative",
+      "criterion": "DAC-2",
+      "title": "Logout without a session does not error",
+      "steps": ["Request /logout with no cookie", "Open /login"],
+      "expected": "302 to /login and the login form loads normally"
+    },
+    {
+      "id": "ISSUE-010-010",
+      "category": "negative",
+      "criterion": "DAC-3",
+      "title": "Replaying a logged-out session id is rejected",
+      "steps": ["Log in as user1", "Log out", "Replay the pre-logout sid against /api/reports/report-a and /welcome"],
+      "expected": "API returns 401 Unauthorized and the page redirects to /login; invalidation happens server-side, not only in the cookie"
+    },
+    {
+      "id": "ISSUE-010-011",
+      "category": "negative",
+      "criterion": "DAC-3",
+      "title": "Forged or malformed session ids do not break logout",
+      "steps": ["Log in as user1", "Request /logout with sid=deadbeef, sid, sid= and other=1", "Re-check the valid user1 session"],
+      "expected": "Each forged request returns 302 to /login without a 5xx, and the unrelated valid session still works"
+    },
+    {
+      "id": "ISSUE-010-012",
+      "category": "edge",
+      "criterion": "DAC-2",
+      "title": "Repeated logout is idempotent",
+      "steps": ["Log in as user1", "Request /logout twice with the same cookie"],
+      "expected": "Both requests return 302 to /login with no server error"
+    },
+    {
+      "id": "ISSUE-010-013",
+      "category": "edge",
+      "criterion": "DAC-2",
+      "title": "Logout without any Cookie header",
+      "steps": ["Send a raw GET /logout request with no Cookie header"],
+      "expected": "302 to /login; the server does not throw"
+    },
+    {
+      "id": "ISSUE-010-014",
+      "category": "edge",
+      "criterion": "DAC-2",
+      "title": "Logout accepts methods other than GET",
+      "steps": ["Log in as user1", "Send POST /logout with the session cookie", "Open /welcome with the same cookie"],
+      "expected": "Documented observation: POST also ends the session and redirects to /login; the issue does not state which methods are allowed"
+    },
+    {
+      "id": "ISSUE-010-015",
+      "category": "edge",
+      "criterion": "DAC-2",
+      "title": "Logout query string cannot cause an open redirect",
+      "steps": ["Log in as user1", "Request /logout?next=https://example.com"],
+      "expected": "302 to the fixed /login location and the session is invalidated"
+    },
+    {
+      "id": "ISSUE-010-016",
+      "category": "edge",
+      "criterion": "DAC-4",
+      "title": "Two sessions of the same user are independent on logout",
+      "steps": ["Log in as user1 twice to get two session ids", "Log out the first session", "Open /welcome with both ids"],
+      "expected": "The logged-out session redirects to /login and the other session still renders the dashboard"
+    },
+    {
+      "id": "ISSUE-010-017",
+      "category": "edge",
+      "criterion": "DAC-1",
+      "title": "Logout control wording matches the current implementation",
+      "steps": ["Log in as user1", "Read the logout control text on /welcome"],
+      "expected": "Documented observation: the control is labelled \"Log out\"; \"Sign Out\" from open PR #9 (US-002) is not present, so wording needs a BA decision"
+    },
+    {
+      "id": "ISSUE-010-101",
+      "category": "positive",
+      "criterion": "DAC-1",
+      "title": "Browser login as user1 reaches the dashboard",
+      "steps": ["Open /login in a browser", "Enter user1 / user1", "Submit the form"],
+      "expected": "Browser lands on /welcome with heading \"Welcome, user1!\" and a visible logout link"
+    },
+    {
+      "id": "ISSUE-010-102",
+      "category": "positive",
+      "criterion": "DAC-1",
+      "title": "Dashboard shows username, role and logout button",
+      "steps": ["Log in as user1 in a browser", "Inspect the role text and logout control"],
+      "expected": "Role text reads \"Role: client-a\" and a visible \"Log out\" control points to /logout"
+    },
+    {
+      "id": "ISSUE-010-103",
+      "category": "positive",
+      "criterion": "DAC-2",
+      "title": "Clicking Log out returns the browser to the login form",
+      "steps": ["Log in as user1 in a browser", "Click the Log out link"],
+      "expected": "Browser shows /login with the login form and the sid cookie is removed"
+    },
+    {
+      "id": "ISSUE-010-104",
+      "category": "positive",
+      "criterion": "DAC-3",
+      "title": "Protected URL after logout does not render the dashboard",
+      "steps": ["Log out in a browser", "Navigate directly to /welcome"],
+      "expected": "Browser is redirected to /login and no dashboard content is rendered"
+    },
+    {
+      "id": "ISSUE-010-105",
+      "category": "positive",
+      "criterion": "DAC-2",
+      "title": "User can log in and log out a second time",
+      "steps": ["Log in as user1", "Log out", "Log in again", "Log out again"],
+      "expected": "Each cycle reaches /welcome then returns to /login"
+    },
+    {
+      "id": "ISSUE-010-106",
+      "category": "positive",
+      "criterion": "DAC-4",
+      "title": "Admin account logs out through the browser",
+      "steps": ["Log in as demo / demo in a browser", "Verify role admin", "Click Log out"],
+      "expected": "Admin dashboard renders and logout returns to /login"
+    },
+    {
+      "id": "ISSUE-010-107",
+      "category": "positive",
+      "criterion": "DAC-2",
+      "title": "Logout flow raises no unexpected browser errors",
+      "steps": ["Run the browser login/logout flow while capturing console errors and failing responses"],
+      "expected": "No application console errors or failing requests; a missing /favicon.ico 404 is recorded as cosmetic only"
+    },
+    {
+      "id": "ISSUE-010-108",
+      "category": "edge",
+      "criterion": "DAC-3",
+      "title": "Browser Back after logout does not restore the dashboard",
+      "steps": ["Log in as user1 in a browser", "Log out", "Press the browser Back button"],
+      "expected": "No dashboard content is displayed after Back; a restored history page is treated as a finding because the issue does not define this case"
+    },
+    {
+      "id": "ISSUE-010-109",
+      "category": "edge",
+      "criterion": "DAC-2",
+      "title": "Logout path variants behave consistently with the routing table",
+      "steps": ["Open /logout/ and /LOGOUT in a browser"],
+      "expected": "Documented observation: both return the generic 404 \"Not found\"; only the exact /logout path is routed and the issue does not specify variants"
+    },
+    {
+      "id": "ISSUE-010-110",
+      "category": "positive",
+      "criterion": "DAC-3",
+      "title": "Restored history page cannot reach protected data after logout",
+      "steps": ["Log in as user1", "Log out", "Press Back", "Click Open Client A Report or navigate to /welcome?report=report-a"],
+      "expected": "The browser redirects to /login and no report title, owner or summary is served"
+    }
+  ]
+}

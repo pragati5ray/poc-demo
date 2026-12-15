@@ -1,0 +1,17 @@
+PR #11 diff analysis
+base: origin/main (e92d59be1bc0c2a3ee0867d8e15bf797007b5aba)
+head: 91318d4ebf1a78eb9f9dfa9102d364f146ec28d9
+
+Changed files:
+A	.issues/issue-10.md
+
+Diff stat:
+ .issues/issue-10.md | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+Application files changed (server.js, public/**):
+  (none)
+
+Logout implementation present on base main:
+  welcome.html:14:    <a class="button" href="/logout">Log out</a>
+  server.js:211:  if (pathname === '/logout') {

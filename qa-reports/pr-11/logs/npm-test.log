@@ -1,0 +1,39 @@
+npm notice run poc-demo@1.0.0 test
+npm notice run node --test
+▶ US-001 role-based access control
+  ✔ user1 dashboard shows username, role, and report links (58.575718ms)
+  ✔ user1 can read Client A through the UI and API (10.806882ms)
+  ✔ admin can read Client B through the API and download it (9.221764ms)
+2026-12-15T13:26:54.062Z DENIED user=user1 path=/api/reports/report-b
+2026-12-15T13:26:54.063Z DENIED user=user1 path=/api/reports/report-x
+  ✔ forbidden and missing reports are indistinguishable for user1 (10.431552ms)
+2026-12-15T13:26:54.067Z DENIED user=user1 path=/welcome?report=report-b
+2026-12-15T13:26:54.069Z DENIED user=user1 path=/welcome?report=report-x
+  ✔ denied UI requests show Access denied without report details (5.332286ms)
+2026-12-15T13:26:54.073Z DENIED user=anonymous path=/api/reports/report-a
+2026-12-15T13:26:54.074Z DENIED user=anonymous path=/api/reports/report-a/download
+  ✔ unauthenticated API and download requests return 401 (4.359076ms)
+2026-12-15T13:26:54.079Z DENIED user=user1 path=/api/reports/report-b
+2026-12-15T13:26:54.080Z DENIED user=user1 path=/api/reports/report-b
+  ✔ every denial is logged and successful reads are not (6.697816ms)
+2026-12-15T13:26:54.084Z DENIED user=user1 path=/api/reports/
+2026-12-15T13:26:54.085Z DENIED user=user1 path=/api/reports/REPORT-A
+2026-12-15T13:26:54.088Z DENIED user=user1 path=/api/reports/..%2F..%2Fetc%2Fpasswd
+  ✔ unknown, case-variant, and traversal IDs are denied (7.178225ms)
+2026-12-15T13:26:54.093Z DENIED user=anonymous path=/api/reports/report-a
+  ✔ logout invalidates the session and wrong passwords are rejected (4.721237ms)
+✔ US-001 role-based access control (124.375711ms)
+✔ login flow (71.013899ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 202.923155
+npm notice
+npm notice New patch version of npm available! 12.2.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

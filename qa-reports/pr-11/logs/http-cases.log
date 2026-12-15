@@ -1,0 +1,36 @@
+PASS ISSUE-010-001 user1 dashboard exposes a logout control after login
+     login 302 -> /welcome; dashboard shows role client-a and logout link href="/logout" labelled "Log out"
+PASS ISSUE-010-002 clicking logout redirects to the login form
+     GET /logout -> 302 Location /login; GET /login -> 200 with login form
+PASS ISSUE-010-003 old session cannot reopen the dashboard after logout
+     GET /welcome with pre-logout cookie -> 302 Location /login
+PASS ISSUE-010-004 old session cannot read protected report API after logout
+     GET /api/reports/report-a and /download with pre-logout cookie -> 401 {"error":"Unauthorized"}
+PASS ISSUE-010-005 admin demo account can log out the same way
+     demo/admin: dashboard shows logout link; logout 302 -> /login; old cookie redirected from /welcome
+PASS ISSUE-010-006 logging in again after logout creates a working new session
+     new sid differs from logged-out sid; GET /welcome with new sid -> 200
+PASS ISSUE-010-007 logout expires the session cookie
+     Set-Cookie: sid=; HttpOnly; Path=/; Max-Age=0
+PASS ISSUE-010-008 logging out one user leaves another user session valid
+     user1 logout 302; demo session still 200 on /welcome; user1 cookie 302
+PASS ISSUE-010-009 logout without a session does not fail
+     GET /logout with no cookie -> 302 Location /login; GET /login -> 200
+PASS ISSUE-010-010 replaying a logged-out session id is rejected
+     replayed sid: API 401 {"error":"Unauthorized"}, UI 302 /login (server-side invalidation)
+PASS ISSUE-010-011 forged or malformed session ids do not break logout
+     forged/malformed cookies -> 302 /login, no 5xx; unrelated valid session still 200
+PASS ISSUE-010-012 repeated logout is idempotent
+     two consecutive GET /logout calls -> 302 /login each, no 5xx
+PASS ISSUE-010-013 logout works when the request has no cookie header
+     raw GET /logout without Cookie header -> 302 Location /login
+PASS ISSUE-010-014 logout via POST also ends the session (method not restricted)
+     POST /logout -> 302 /login and session invalidated; route accepts any HTTP method (observation)
+PASS ISSUE-010-015 logout with a query string cannot be turned into an open redirect
+     GET /logout?next=https://example.com -> 302 Location /login (fixed redirect), session invalidated
+PASS ISSUE-010-016 two sessions of the same user are independent on logout
+     logout of session A leaves session B (same user) valid: 200 vs 302
+PASS ISSUE-010-017 dashboard logout control wording matches the current implementation
+     dashboard label is "Log out"; "Sign Out" is absent (conflicts with open PR #9 / US-002 wording)
+
+SUMMARY cases=17 passed=17 failed=0

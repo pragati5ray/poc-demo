@@ -1,0 +1,12 @@
+Auto-Start Flow on New Issue or PR | skipped | https://github.com/pragati5ray/poc-demo/actions/runs/49550366737
+CI | success | https://github.com/pragati5ray/poc-demo/actions/runs/49550366732
+test success
+   1 Set up job success
+   2 Run actions/checkout@v4 success
+   3 Run actions/setup-node@v4 success
+   4 Run npm ci success
+   5 Run npm test success
+   6 Run node --test .github/scripts/story-cases.test.js success
+   11 Post Run actions/setup-node@v4 success
+   12 Post Run actions/checkout@v4 success
+   13 Complete job success

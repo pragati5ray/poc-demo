@@ -1,0 +1,22 @@
+PASS ISSUE-010-101 login form is shown and user1 can log in through the browser
+     URL http://localhost:12000/welcome, heading "Welcome, user1!", logout link visible
+PASS ISSUE-010-102 dashboard shows username, role, and the logout button
+     role text "Role: client-a"; visible link "Log out" -> /logout
+PASS ISSUE-010-103 clicking Log out returns the browser to the login form
+     URL http://localhost:12000/login, heading "Login", login form present, sid cookie absent
+PASS ISSUE-010-104 browser back / protected URL after logout cannot show the dashboard
+     GET /welcome after logout redirected to http://localhost:12000/login; no dashboard content rendered
+PASS ISSUE-010-105 user can log in again and log out a second time
+     second login -> /welcome, second logout -> /login
+PASS ISSUE-010-106 admin demo account logs out through the browser
+     demo/admin dashboard rendered, logout returned to /login
+PASS ISSUE-010-107 logout flow raises no unexpected browser or network errors
+     no application errors; only 1 missing /favicon.ico request(s) (cosmetic, pre-existing): 404 http://localhost:12000/favicon.ico
+FAIL ISSUE-010-108 browser back after logout does not restore the dashboard
+     dashboard content restored from history at http://localhost:12000/welcome (h1 "Welcome, user1!")
+PASS ISSUE-010-110 restored history page cannot reach protected data after logout
+     post-logout attempt to open report-a ended at http://localhost:12000/login with no report data
+PASS ISSUE-010-109 logout path variants behave consistently with the routing table
+     GET /logout/ and /LOGOUT -> 404 "Not found"; only exact /logout is routed (behaviour unspecified by issue)
+
+SUMMARY cases=10 passed=9 failed=1

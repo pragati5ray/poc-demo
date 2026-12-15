@@ -1,0 +1,13 @@
+✔ discovers changed stories and rejects duplicate or incomplete cases (3.468838ms)
+✔ runs all cases and records failed and missing scripts as evidence (69.80382ms)
+✔ passes only with every case passing and a complete exploratory report (88.033537ms)
+✔ blocks a missing story manifest and still processes other stories (78.761924ms)
+✔ workflow CLI discovers PR stories and generates a consolidated report (184.182208ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 483.055575

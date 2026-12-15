@@ -1,0 +1,4 @@
+Server running at http://localhost:12000
+2026-12-15T13:27:33.614Z DENIED user=anonymous path=/api/reports/report-a
+2026-12-15T13:27:33.616Z DENIED user=anonymous path=/api/reports/report-a/download
+2026-12-15T13:27:33.633Z DENIED user=anonymous path=/api/reports/report-a
