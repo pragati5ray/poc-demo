@@ -13,33 +13,35 @@ jobs:
       github.event.label.name == 'explore-passed'
     runs-on: ubuntu-latest
     steps:
-      - name: Start OpenHands Cloud Conversation
+      - name: Dispatch OpenHands Automation
         env:
           OPENHANDS_API_KEY: ${{ secrets.POC_DEMO }}
           LABEL_NAME: ${{ github.event.label.name }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
           REPO_NAME: ${{ github.repository }}
+          ID_QA_REVIEW: "d9ffa3aa-e58a-440c-ab35-39a9f4045850"
+          ID_CODING: "084566de-2aba-4b23-b632-7e8710c5de9f"
+          ID_EXPLORATORY: "91708263-a212-4298-8bf6-28a627f04d4f"
+          ID_QA_REPORT: "f21583e4-ac5d-4406-8abe-c5ad7ed7a1c7"
         run: |
-          if [ "$LABEL_NAME" = "qa-review" ]; then
-            PROMPT="Check out branch $PR_BRANCH in $REPO_NAME for PR #$PR_NUMBER. Read AGENTS.md and follow .agents/skills/qa-review/SKILL.md strictly. Analyze the user story for testability, impacted areas, prerequisites, and requirement gaps, generate positive, negative, and edge test cases in test-cases/, commit to $PR_BRANCH, and post the QA review comment on PR #$PR_NUMBER. Do NOT run npm test, start the server, or execute any tests."
-          elif [ "$LABEL_NAME" = "ready-for-dev" ]; then
-            PROMPT="Check out branch $PR_BRANCH in $REPO_NAME for PR #$PR_NUMBER. Read AGENTS.md and follow .agents/skills/coding/SKILL.md to implement the approved user story in public/ and server.js, add automated unit tests, run npm test, commit and push to $PR_BRANCH, and remove the ready-for-dev label from PR #$PR_NUMBER."
-          elif [ "$LABEL_NAME" = "ready-for-explore" ]; then
-            PROMPT="Check out branch $PR_BRANCH in $REPO_NAME for PR #$PR_NUMBER. Read AGENTS.md and follow .agents/skills/exploratory/SKILL.md to run npm test, start npm start at http://localhost:3000, verify app stability and UI checks without committing files, post findings on PR #$PR_NUMBER, and remove the ready-for-explore label."
-          elif [ "$LABEL_NAME" = "explore-passed" ]; then
-            PROMPT="Check out branch $PR_BRANCH in $REPO_NAME for PR #$PR_NUMBER. Read AGENTS.md and follow .agents/skills/qa-report/SKILL.md to execute all QA test cases in test-cases/ against http://localhost:3000 (do not run npm test), capture screenshots in qa-reports/pr-$PR_NUMBER/screenshots/, commit qa-reports/pr-$PR_NUMBER/qa-test-report.md to $PR_BRANCH, and post the Final QA Test Report comment on PR #$PR_NUMBER."
-          fi
+          case "$LABEL_NAME" in
+            "qa-review")         AUTO_ID="$ID_QA_REVIEW" ;;
+            "ready-for-dev")     AUTO_ID="$ID_CODING" ;;
+            "ready-for-explore") AUTO_ID="$ID_EXPLORATORY" ;;
+            "explore-passed")    AUTO_ID="$ID_QA_REPORT" ;;
+          esac
 
           PAYLOAD=$(jq -n \
             --arg repo "$REPO_NAME" \
             --arg branch "$PR_BRANCH" \
-            --arg msg "$PROMPT" \
-            '{repository: $repo, selected_branch: $branch, initial_user_msg: $msg}')
+            --arg pr "$PR_NUMBER" \
+            '{repository: $repo, branch: $branch, pull_request_number: ($pr | tonumber)}')
 
-          API_URL="https://all-hands.dev"
+          DISPATCH_URL="https://all-hands.dev{AUTO_ID}/dispatch"
 
-          curl -sS -f -X POST "$API_URL" \
+          curl -sS -L -w "\nHTTP_STATUS:%{http_code}\n" \
+            -X POST "$DISPATCH_URL" \
             -H "Authorization: Bearer $OPENHANDS_API_KEY" \
             -H "Content-Type: application/json" \
             -d "$PAYLOAD"
