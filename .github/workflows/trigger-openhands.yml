@@ -38,7 +38,8 @@ jobs:
             --arg pr "$PR_NUMBER" \
             '{repository: $repo, branch: $branch, pull_request_number: ($pr | tonumber)}')
 
-          DISPATCH_URL="https://all-hands.dev{AUTO_ID}/dispatch"
+          HOST="app.all-hands.dev"
+          DISPATCH_URL="https://${HOST}/api/automation/v1/${AUTO_ID}/dispatch"
 
           curl -sS -L -w "\nHTTP_STATUS:%{http_code}\n" \
             -X POST "$DISPATCH_URL" \
