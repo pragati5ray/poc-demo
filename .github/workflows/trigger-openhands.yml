@@ -13,7 +13,7 @@ jobs:
       github.event.label.name == 'explore-passed'
     runs-on: ubuntu-latest
     steps:
-      - name: Start OpenHands Cloud Conversation for Stage
+      - name: Start OpenHands Cloud Conversation
         env:
           OPENHANDS_API_KEY: ${{ secrets.POC_DEMO }}
           LABEL_NAME: ${{ github.event.label.name }}
@@ -21,20 +21,15 @@ jobs:
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
           REPO_NAME: ${{ github.repository }}
         run: |
-          case "$LABEL_NAME" in
-            "qa-review")
-              PROMPT="Check out branch $PR_BRANCH in $REPO_NAME for PR #$PR_NUMBER. Follow .agents/skills/qa-review/SKILL.md to review the user story, generate test cases in test-cases/, commit them to $PR_BRANCH, and post the QA review comment on PR #$PR_NUMBER."
-              ;;
-            "ready-for-dev")
-              PROMPT="Check out branch $PR_BRANCH in $REPO_NAME for PR #$PR_NUMBER. Follow .agents/skills/coding/SKILL.md to implement the approved user story in public/ and server.js, update unit tests, commit and push to $PR_BRANCH, and remove the ready-for-dev label from PR #$PR_NUMBER."
-              ;;
-            "ready-for-explore")
-              PROMPT="Check out branch $PR_BRANCH in $REPO_NAME for PR #$PR_NUMBER. Follow .agents/skills/exploratory/SKILL.md to start npm start, run exploratory browser checks at http://localhost:3000, capture screenshots, and post findings on PR #$PR_NUMBER."
-              ;;
-            "explore-passed")
-              PROMPT="Check out branch $PR_BRANCH in $REPO_NAME for PR #$PR_NUMBER. Execute all unit tests and test cases in test-cases/ against http://localhost:3000, capture screenshots in qa-reports/pr-$PR_NUMBER/screenshots/, commit qa-reports/pr-$PR_NUMBER/qa-test-report.md to $PR_BRANCH, and post the Final QA Test Report comment on PR #$PR_NUMBER."
-              ;;
-          esac
+          if [ "$LABEL_NAME" = "qa-review" ]; then
+            PROMPT="Check out branch $PR_BRANCH in $REPO_NAME for PR #$PR_NUMBER. Follow .agents/skills/qa-review/SKILL.md to review the user story, generate test cases in test-cases/, commit them to $PR_BRANCH, and post the QA review comment on PR #$PR_NUMBER."
+          elif [ "$LABEL_NAME" = "ready-for-dev" ]; then
+            PROMPT="Check out branch $PR_BRANCH in $REPO_NAME for PR #$PR_NUMBER. Follow .agents/skills/coding/SKILL.md to implement the approved user story in public/ and server.js, update unit tests, commit and push to $PR_BRANCH, and remove the ready-for-dev label from PR #$PR_NUMBER."
+          elif [ "$LABEL_NAME" = "ready-for-explore" ]; then
+            PROMPT="Check out branch $PR_BRANCH in $REPO_NAME for PR #$PR_NUMBER. Follow .agents/skills/exploratory/SKILL.md to start npm start, run exploratory browser checks at http://localhost:3000, capture screenshots, and post findings on PR #$PR_NUMBER."
+          elif [ "$LABEL_NAME" = "explore-passed" ]; then
+            PROMPT="Check out branch $PR_BRANCH in $REPO_NAME for PR #$PR_NUMBER. Execute all unit tests and test cases in test-cases/ against http://localhost:3000, capture screenshots in qa-reports/pr-$PR_NUMBER/screenshots/, commit qa-reports/pr-$PR_NUMBER/qa-test-report.md to $PR_BRANCH, and post the Final QA Test Report comment on PR #$PR_NUMBER."
+          fi
 
           PAYLOAD=$(jq -n \
             --arg repo "$REPO_NAME" \
